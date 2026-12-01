@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { api, ApiError } from '@/lib/apiClient';
+import { api, API_URL, ApiError } from '@/lib/apiClient';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast';
@@ -290,7 +290,7 @@ export default function EtablissementForm({ id }: { id?: string }) {
   }
 
   function getFileUrl(path: string): string {
-    return `http://localhost:8080/api/files?path=${path}`;
+    return `${API_URL}/files?path=${path}`;
   }
 
   // ---- Programmes / prestations ----
