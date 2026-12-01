@@ -2,7 +2,9 @@ package ma.entraide.siipe.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import ma.entraide.siipe.dto.request.AdminSetPasswordRequest;
 import ma.entraide.siipe.dto.request.CreateUserRequest;
+import ma.entraide.siipe.dto.request.UpdateUserRequest;
 import ma.entraide.siipe.dto.response.UserResponse;
 import ma.entraide.siipe.service.UserService;
 import org.springframework.http.HttpStatus;
@@ -39,7 +41,7 @@ public class UserController {
 
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> updateUser(@PathVariable UUID id,
-                                                   @Valid @RequestBody CreateUserRequest request) {
+                                                   @Valid @RequestBody UpdateUserRequest request) {
         return ResponseEntity.ok(userService.updateUser(id, request));
     }
 
@@ -49,9 +51,10 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{id}/resend-activation")
-    public ResponseEntity<Map<String, String>> resendActivation(@PathVariable UUID id) {
-        userService.resendActivationEmail(id);
-        return ResponseEntity.ok(Map.of("message", "Email d'activation renvoyé avec succès."));
+    @PutMapping("/{id}/reset-password")
+    public ResponseEntity<Map<String, String>> resetPassword(@PathVariable UUID id,
+                                                              @Valid @RequestBody AdminSetPasswordRequest request) {
+        userService.resetPassword(id, request.getNewPassword());
+        return ResponseEntity.ok(Map.of("message", "Mot de passe réinitialisé avec succès."));
     }
 }

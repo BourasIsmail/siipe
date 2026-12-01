@@ -29,20 +29,11 @@
     "LOGIN": "Connexion",
     "EMAIL": "Email",
     "PASSWORD": "Mot de passe",
-    "FORGOT_PASSWORD": "Mot de passe oublié?",
     "SIGN_IN": "Se connecter",
-    "RESET_PASSWORD": "Réinitialiser le mot de passe",
-    "SEND_RESET_LINK": "Envoyer le lien",
-    "NEW_PASSWORD": "Nouveau mot de passe",
-    "CONFIRM_PASSWORD": "Confirmer le mot de passe",
-    "BACK_TO_LOGIN": "Retour à la connexion",
     "FOOTER_MOTTO": "Entraide Nationale — Au service de l'action sociale depuis 1957",
     "EMAIL_REQUIRED": "Email requis",
     "EMAIL_INVALID": "Email invalide",
-    "PASSWORD_REQUIRED": "Mot de passe requis",
-    "RESET_INFO": "Entrez votre email pour recevoir un lien de réinitialisation.",
-    "RESET_LINK_SENT": "Si cet email existe, un lien a été envoyé.",
-    "PASSWORD_RESET_SUCCESS": "Mot de passe réinitialisé avec succès!"
+    "PASSWORD_REQUIRED": "Mot de passe requis"
   },
   "DASHBOARD": {
     "TITLE": "Tableau de bord",
@@ -1744,13 +1735,18 @@
       "REGION": "Région",
       "PROVINCE": "Province",
       "ETABLISSEMENT_LABEL": "Établissement / Centre *",
-      "ACTIVATION_INFO": "Un email d'activation sera envoyé à l'utilisateur pour définir son mot de passe.",
-      "CREATE_AND_SEND": "Créer & Envoyer email",
+      "PASSWORD_LABEL": "Mot de passe *",
+      "PASSWORD_MIN_LENGTH": "8 caractères minimum",
+      "SHOW_PASSWORD": "Afficher",
+      "HIDE_PASSWORD": "Masquer",
       "COUNT_SUFFIX": "utilisateur(s)",
       "COL_UTILISATEUR": "Utilisateur",
       "EMAIL": "Email",
       "COL_CREATED_AT": "Créé le",
-      "RESEND_EMAIL_TITLE": "Renvoyer email activation",
+      "RESET_PASSWORD_TITLE": "Réinitialiser le mot de passe",
+      "RESET_PASSWORD_TITLE_FOR": "Réinitialiser le mot de passe de {{name}}",
+      "NEW_PASSWORD_LABEL": "Nouveau mot de passe *",
+      "PASSWORD_RESET_SUCCESS": "Mot de passe réinitialisé avec succès",
       "EMPTY": "Aucun utilisateur trouvé",
       "ROLES": {
         "ROLE_ADMIN": "Administrateur",
@@ -1763,11 +1759,10 @@
         "ROLE_ASSISTANTE_SOCIALE": "Assistante sociale",
         "ROLE_COORDINATION": "Coordination régionale"
       },
-      "CREATED": "Utilisateur créé — email d'activation envoyé",
+      "CREATED": "Utilisateur créé",
       "UPDATED": "Modifié",
       "CONFIRM_DELETE": "Supprimer l'utilisateur {{name}} ?",
-      "DELETED": "Supprimé",
-      "EMAIL_RESENT": "Email renvoyé"
+      "DELETED": "Supprimé"
     }
   }
 }

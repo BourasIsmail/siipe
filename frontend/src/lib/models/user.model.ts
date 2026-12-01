@@ -37,6 +37,17 @@ export interface CreateUserRequest {
   nom: string;
   prenom: string;
   email: string;
+  password: string;
+  role: Role;
+  regionId?: number;
+  provinceId?: number;
+  etablissementCentreId?: number;
+}
+
+export interface UpdateUserRequest {
+  nom: string;
+  prenom: string;
+  email: string;
   role: Role;
   regionId?: number;
   provinceId?: number;

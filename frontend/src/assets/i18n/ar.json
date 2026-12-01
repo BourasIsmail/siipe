@@ -29,20 +29,11 @@
     "LOGIN": "تسجيل الدخول",
     "EMAIL": "البريد الإلكتروني",
     "PASSWORD": "كلمة المرور",
-    "FORGOT_PASSWORD": "نسيت كلمة المرور؟",
     "SIGN_IN": "دخول",
-    "RESET_PASSWORD": "إعادة تعيين كلمة المرور",
-    "SEND_RESET_LINK": "إرسال الرابط",
-    "NEW_PASSWORD": "كلمة المرور الجديدة",
-    "CONFIRM_PASSWORD": "تأكيد كلمة المرور",
-    "BACK_TO_LOGIN": "العودة إلى تسجيل الدخول",
     "FOOTER_MOTTO": "التعاون الوطني — في خدمة العمل الاجتماعي منذ 1957",
     "EMAIL_REQUIRED": "البريد الإلكتروني مطلوب",
     "EMAIL_INVALID": "بريد إلكتروني غير صالح",
-    "PASSWORD_REQUIRED": "كلمة المرور مطلوبة",
-    "RESET_INFO": "أدخل بريدك الإلكتروني لتلقي رابط إعادة التعيين.",
-    "RESET_LINK_SENT": "إذا كان هذا البريد الإلكتروني موجودًا، فقد تم إرسال رابط.",
-    "PASSWORD_RESET_SUCCESS": "تمت إعادة تعيين كلمة المرور بنجاح!"
+    "PASSWORD_REQUIRED": "كلمة المرور مطلوبة"
   },
   "DASHBOARD": {
     "TITLE": "لوحة القيادة",
@@ -1744,13 +1735,18 @@
       "REGION": "الجهة",
       "PROVINCE": "الإقليم",
       "ETABLISSEMENT_LABEL": "المؤسسة / المركز *",
-      "ACTIVATION_INFO": "سيتم إرسال بريد إلكتروني لتفعيل الحساب إلى المستخدم لتحديد كلمة المرور.",
-      "CREATE_AND_SEND": "إنشاء وإرسال البريد الإلكتروني",
+      "PASSWORD_LABEL": "كلمة المرور *",
+      "PASSWORD_MIN_LENGTH": "8 أحرف على الأقل",
+      "SHOW_PASSWORD": "إظهار",
+      "HIDE_PASSWORD": "إخفاء",
       "COUNT_SUFFIX": "مستخدم (مستخدمون)",
       "COL_UTILISATEUR": "المستخدم",
       "EMAIL": "البريد الإلكتروني",
       "COL_CREATED_AT": "تاريخ الإنشاء",
-      "RESEND_EMAIL_TITLE": "إعادة إرسال بريد التفعيل",
+      "RESET_PASSWORD_TITLE": "إعادة تعيين كلمة المرور",
+      "RESET_PASSWORD_TITLE_FOR": "إعادة تعيين كلمة المرور لـ {{name}}",
+      "NEW_PASSWORD_LABEL": "كلمة المرور الجديدة *",
+      "PASSWORD_RESET_SUCCESS": "تمت إعادة تعيين كلمة المرور بنجاح",
       "EMPTY": "لم يتم العثور على أي مستخدم",
       "ROLES": {
         "ROLE_ADMIN": "مدير النظام",
@@ -1763,11 +1759,10 @@
         "ROLE_ASSISTANTE_SOCIALE": "مساعدة اجتماعية",
         "ROLE_COORDINATION": "التنسيق الجهوي"
       },
-      "CREATED": "تم إنشاء المستخدم — تم إرسال بريد التفعيل",
+      "CREATED": "تم إنشاء المستخدم",
       "UPDATED": "تم التعديل",
       "CONFIRM_DELETE": "هل تريد حذف المستخدم {{name}} ؟",
-      "DELETED": "تم الحذف",
-      "EMAIL_RESENT": "تم إعادة إرسال البريد الإلكتروني"
+      "DELETED": "تم الحذف"
     }
   }
 }

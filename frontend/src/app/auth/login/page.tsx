@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast';
@@ -107,10 +106,6 @@ export default function LoginPage() {
               {showPasswordError && <span className="err">{t('AUTH.PASSWORD_REQUIRED')}</span>}
             </div>
 
-            <div className="forgot-link">
-              <Link href="/auth/reset-password">{t('AUTH.FORGOT_PASSWORD')}</Link>
-            </div>
-
             <button type="submit" className="btn btn-primary full-width login-btn mt-2" disabled={loading}>
               {loading ? <span className="spinner small" /> : <span>{t('AUTH.SIGN_IN')}</span>}
             </button>
@@ -187,10 +182,6 @@ export default function LoginPage() {
         .toggle-visibility { background: none; border: none; cursor: pointer; display: flex; padding: 4px; }
 
         .err { color: var(--color-danger); font-size: var(--font-xs); margin-top: 2px; display: block; }
-
-        .forgot-link { text-align: end; margin-top: var(--space-1); }
-        .forgot-link :global(a) { color: var(--color-primary); font-size: var(--font-sm); font-weight: 500; text-decoration: none; }
-        .forgot-link :global(a:hover) { text-decoration: underline; }
 
         .login-btn {
           height: 48px;
