@@ -1,0 +1,43 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: siipe-backend
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      DB_URL: ${DB_URL:-jdbc:mysql://localhost:3306/siipe_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      FRONTEND_URL: ${FRONTEND_URL:-https://grh.entraide.ma}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://grh.entraide.ma}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://grh.entraide.ma/api/api}
+        NEXT_PUBLIC_TILES_URL: ${NEXT_PUBLIC_TILES_URL:-/tiles/morocco.pmtiles}
+    container_name: siipe-frontend
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - backend
+
+volumes:
+  uploads:
+    # Bind-mounted on the host so uploaded files survive `docker compose down`
+    # and stay reachable at the same path nginx/anything else already expects.
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${UPLOAD_HOST_DIR:-./uploads}
