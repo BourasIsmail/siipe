@@ -8,14 +8,20 @@ spring:
     password: ${DB_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
-      # MySQL closes idle connections after wait_timeout (often well under
-      # Hikari's old 30-minute maxLifetime on managed/shared hosting), and
-      # Hikari would then hand out a connection the server had already
-      # dropped, logging repeated non-fatal "Failed to validate connection"
-      # warnings. keepalive-time pings idle connections periodically so
-      # they never go stale server-side in the first place.
-      keepalive-time: 300000
-      max-lifetime: 600000
+      # The production MySQL server's wait_timeout is only 30s (confirmed
+      # via SHOW VARIABLES). HikariCP refuses both max-lifetime and
+      # keepalive-time below 30000ms (silently resetting max-lifetime back
+      # to its 30-minute default if you try) — so neither can be tuned
+      # below the server's own timeout, and keepalive-time has no usable
+      # safety margin here. wait_timeout only counts idle time though, so
+      # the real fix is to not let connections sit idle in the pool at all:
+      # minimum-idle: 0 means Hikari creates a connection on demand per
+      # request instead of keeping any standing idle ones, and the short
+      # idle-timeout (HikariCP's enforced floor) plus frequent housekeeping
+      # checks retire anything left idle well before the server would.
+      minimum-idle: 0
+      idle-timeout: 10000
+      housekeeping-period-ms: 5000
 
   jpa:
     hibernate:
