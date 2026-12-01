@@ -7,6 +7,15 @@ spring:
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      # MySQL closes idle connections after wait_timeout (often well under
+      # Hikari's old 30-minute maxLifetime on managed/shared hosting), and
+      # Hikari would then hand out a connection the server had already
+      # dropped, logging repeated non-fatal "Failed to validate connection"
+      # warnings. keepalive-time pings idle connections periodically so
+      # they never go stale server-side in the first place.
+      keepalive-time: 300000
+      max-lifetime: 600000
 
   jpa:
     hibernate:

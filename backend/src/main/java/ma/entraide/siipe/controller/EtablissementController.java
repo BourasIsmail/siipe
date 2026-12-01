@@ -26,8 +26,8 @@ public class EtablissementController {
 
     @GetMapping
     public ResponseEntity<List<EtablissementResponse>> getAll(@AuthenticationPrincipal User user) {
-        // DELEGUE sees only their province
-        if (user.getRole() == Role.ROLE_DELEGUE) {
+        // DELEGUE, CHEF_SERVICE and CHEF_DIVISION see only their province
+        if (isProvinceScoped(user)) {
             if (user.getProvince() == null) return ResponseEntity.ok(List.of());
             return ResponseEntity.ok(etablissementService.getByProvince(user.getProvince().getId()));
         }
@@ -88,12 +88,20 @@ public class EtablissementController {
     }
 
     private void checkProvinceScope(User user, Long provinceId) {
-        if (user.getRole() == Role.ROLE_DELEGUE) {
+        if (isProvinceScoped(user)) {
             Long userProvinceId = user.getProvince() != null ? user.getProvince().getId() : null;
             if (userProvinceId == null || !userProvinceId.equals(provinceId)) {
                 throw new AccessDeniedException("Accès refusé : cet établissement n'appartient pas à votre province");
             }
         }
+    }
+
+    // ROLE_CHEF_SERVICE/ROLE_CHEF_DIVISION are scoped like ROLE_DELEGUE (by
+    // province) rather than seeing every province nationally.
+    private boolean isProvinceScoped(User user) {
+        return user.getRole() == Role.ROLE_DELEGUE
+                || user.getRole() == Role.ROLE_CHEF_SERVICE
+                || user.getRole() == Role.ROLE_CHEF_DIVISION;
     }
 
     private void checkScope(User user, Long provinceId, Long regionId) {

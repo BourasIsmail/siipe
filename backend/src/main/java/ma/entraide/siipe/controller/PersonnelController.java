@@ -28,8 +28,8 @@ public class PersonnelController {
     @GetMapping
     @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE','ROLE_COORDINATION')")
     public ResponseEntity<List<PersonnelResponse>> getAll(@AuthenticationPrincipal User user) {
-        // DELEGUE only sees personnel from their province
-        if (user.getRole() == Role.ROLE_DELEGUE) {
+        // DELEGUE, CHEF_SERVICE and CHEF_DIVISION only see personnel from their province
+        if (isProvinceScoped(user)) {
             if (user.getProvince() == null) return ResponseEntity.ok(List.of());
             return ResponseEntity.ok(personnelService.getByProvince(user.getProvince().getId()));
         }
@@ -83,7 +83,7 @@ public class PersonnelController {
     }
 
     private void checkScope(User user, Long provinceId, Long regionId) {
-        if (user.getRole() == Role.ROLE_DELEGUE) {
+        if (isProvinceScoped(user)) {
             Long userProvinceId = user.getProvince() != null ? user.getProvince().getId() : null;
             if (userProvinceId == null || !userProvinceId.equals(provinceId)) {
                 throw new AccessDeniedException("Accès refusé : ce personnel n'appartient pas à votre province");
@@ -94,5 +94,13 @@ public class PersonnelController {
                 throw new AccessDeniedException("Accès refusé : ce personnel n'appartient pas à votre région");
             }
         }
+    }
+
+    // ROLE_CHEF_SERVICE/ROLE_CHEF_DIVISION are scoped like ROLE_DELEGUE (by
+    // province) rather than seeing every province nationally.
+    private boolean isProvinceScoped(User user) {
+        return user.getRole() == Role.ROLE_DELEGUE
+                || user.getRole() == Role.ROLE_CHEF_SERVICE
+                || user.getRole() == Role.ROLE_CHEF_DIVISION;
     }
 }
