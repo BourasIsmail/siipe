@@ -10,12 +10,26 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      # Flyway now owns the schema — Hibernate only checks that it matches
+      # what the entities expect, it never alters anything itself.
+      ddl-auto: validate
     show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
         format_sql: true
+
+  flyway:
+    enabled: true
+    # The production database already has this exact schema (it's been
+    # running under Hibernate's ddl-auto: update until now) but no Flyway
+    # history table. baseline-on-migrate makes Flyway mark V1 as already
+    # applied instead of trying to re-run its CREATE TABLEs against tables
+    # that already exist — so all currently-entered data is left untouched.
+    # A genuinely fresh database (no tables yet) just runs V1 normally.
+    baseline-on-migrate: true
+    baseline-version: 1
+    baseline-description: "Baseline from existing production schema"
 
   servlet:
     multipart:
