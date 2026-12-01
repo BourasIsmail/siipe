@@ -29,6 +29,13 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Matches the port the existing nginx config reverse-proxies to — keep in
 # sync with /etc/nginx/sites-available/siipe-new's `proxy_pass` on the VM.
 ENV PORT=3000
+# The standalone server.js binds to process.env.HOSTNAME, defaulting to
+# '0.0.0.0' only when unset. Under network_mode: host the container shares
+# the VM's real hostname, and on Debian/Ubuntu that often resolves (via
+# /etc/hosts) to 127.0.1.1 instead of 0.0.0.0 — silently binding the server
+# to that one loopback address and making it unreachable from nginx. Force
+# it explicitly so this can't happen regardless of the host's own hostname.
+ENV HOSTNAME=0.0.0.0
 
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 
