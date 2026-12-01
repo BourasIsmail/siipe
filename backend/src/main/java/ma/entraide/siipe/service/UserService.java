@@ -2,6 +2,7 @@ package ma.entraide.siipe.service;
 
 import lombok.RequiredArgsConstructor;
 import ma.entraide.siipe.dto.request.CreateUserRequest;
+import ma.entraide.siipe.dto.request.UpdateUserRequest;
 import ma.entraide.siipe.dto.response.UserResponse;
 import ma.entraide.siipe.entity.EtablissementCentre;
 import ma.entraide.siipe.entity.Province;
@@ -16,7 +17,6 @@ import ma.entraide.siipe.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -30,7 +30,6 @@ public class UserService {
     private final ProvinceRepository provinceRepository;
     private final EtablissementCentreRepository etablissementCentreRepository;
     private final PasswordEncoder passwordEncoder;
-    private final EmailService emailService;
 
     public UserResponse createUser(CreateUserRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
@@ -55,27 +54,19 @@ public class UserService {
                     .orElseThrow(() -> new ResourceNotFoundException("Établissement non trouvé"));
         }
 
-        // Generate reset token for account activation
-        String resetToken = UUID.randomUUID().toString();
-
         User user = User.builder()
                 .nom(request.getNom())
                 .prenom(request.getPrenom())
                 .email(request.getEmail())
-                .password(passwordEncoder.encode(UUID.randomUUID().toString())) // temp password
+                .password(passwordEncoder.encode(request.getPassword()))
                 .role(request.getRole())
                 .region(region)
                 .province(province)
                 .etablissementCentre(etablissementCentre)
-                .active(false)
-                .resetPasswordToken(resetToken)
-                .resetPasswordTokenExpiry(LocalDateTime.now().plusHours(24))
+                .active(true)
                 .build();
 
         userRepository.save(user);
-
-        // Send activation email
-        emailService.sendAccountCreationEmail(user, resetToken);
 
         return toResponse(user);
     }
@@ -92,7 +83,7 @@ public class UserService {
         return toResponse(user);
     }
 
-    public UserResponse updateUser(UUID id, CreateUserRequest request) {
+    public UserResponse updateUser(UUID id, UpdateUserRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé"));
 
@@ -134,16 +125,11 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
-    public void resendActivationEmail(UUID id) {
+    public void resetPassword(UUID id, String newPassword) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé"));
-
-        String resetToken = UUID.randomUUID().toString();
-        user.setResetPasswordToken(resetToken);
-        user.setResetPasswordTokenExpiry(LocalDateTime.now().plusHours(24));
+        user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
-
-        emailService.sendAccountCreationEmail(user, resetToken);
     }
 
     private UserResponse toResponse(User user) {

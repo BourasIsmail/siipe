@@ -82,10 +82,6 @@ export const api = {
   // ---- AUTH ----
   login: (data: { email: string; password: string }) =>
     request<any>('/auth/login', { method: 'POST', body: data }),
-  forgotPassword: (email: string) =>
-    request<any>('/auth/forgot-password', { method: 'POST', body: { email } }),
-  resetPassword: (token: string, newPassword: string) =>
-    request<any>('/auth/reset-password', { method: 'POST', body: { token, newPassword } }),
 
   // ---- GEO ----
   getRegions: () => request<any[]>('/geo/regions'),
@@ -97,7 +93,8 @@ export const api = {
   createUser: (data: any) => request<any>('/admin/users', { method: 'POST', body: data }),
   updateUser: (id: string, data: any) => request<any>(`/admin/users/${id}`, { method: 'PUT', body: data }),
   deleteUser: (id: string) => request<void>(`/admin/users/${id}`, { method: 'DELETE' }),
-  resendActivation: (id: string) => request<any>(`/admin/users/${id}/resend-activation`, { method: 'POST', body: {} }),
+  resetUserPassword: (id: string, newPassword: string) =>
+    request<any>(`/admin/users/${id}/reset-password`, { method: 'PUT', body: { newPassword } }),
 
   // ---- ETABLISSEMENTS ----
   getEtablissements: () => request<any[]>('/etablissements'),

@@ -26,7 +26,7 @@ public class PartenaireController {
 
     @GetMapping
     public ResponseEntity<List<PartenaireResponse>> getAll(@AuthenticationPrincipal User user) {
-        if (user.getRole() == Role.ROLE_DELEGUE) {
+        if (isProvinceScoped(user)) {
             if (user.getProvince() == null) return ResponseEntity.ok(List.of());
             return ResponseEntity.ok(partenaireService.getByProvince(user.getProvince().getId()));
         }
@@ -47,6 +47,14 @@ public class PartenaireController {
             }
         }
         return ResponseEntity.ok(response);
+    }
+
+    // ROLE_CHEF_SERVICE/ROLE_CHEF_DIVISION are scoped like ROLE_DELEGUE (by
+    // province) rather than seeing every province nationally.
+    private boolean isProvinceScoped(User user) {
+        return user.getRole() == Role.ROLE_DELEGUE
+                || user.getRole() == Role.ROLE_CHEF_SERVICE
+                || user.getRole() == Role.ROLE_CHEF_DIVISION;
     }
 
     @PostMapping

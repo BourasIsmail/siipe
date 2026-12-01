@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast';
 import { Icon } from '@/components/Icon';
-import type { User, CreateUserRequest, Role } from '@/lib/models/user.model';
+import type { User, CreateUserRequest, UpdateUserRequest, Role } from '@/lib/models/user.model';
 import type { Region, Province } from '@/lib/models/geo.model';
 import type { EtablissementCentre } from '@/lib/models/etablissement.model';
 
@@ -14,6 +14,7 @@ interface UserFormState {
   nom: string;
   prenom: string;
   email: string;
+  password: string;
   role: Role | '';
   regionId: string;
   provinceId: string;
@@ -21,7 +22,7 @@ interface UserFormState {
 }
 
 const emptyForm: UserFormState = {
-  nom: '', prenom: '', email: '', role: '', regionId: '', provinceId: '', etablissementCentreId: ''
+  nom: '', prenom: '', email: '', password: '', role: '', regionId: '', provinceId: '', etablissementCentreId: ''
 };
 
 const ROLES: Role[] = [
@@ -60,7 +61,12 @@ export default function UsersPage() {
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<UserFormState>(emptyForm);
-  const [touched, setTouched] = useState({ nom: false, prenom: false, email: false, role: false, etablissementCentreId: false });
+  const [showPassword, setShowPassword] = useState(false);
+  const [touched, setTouched] = useState({ nom: false, prenom: false, email: false, password: false, role: false, etablissementCentreId: false });
+
+  const [resetPasswordUser, setResetPasswordUser] = useState<User | null>(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [resettingPassword, setResettingPassword] = useState(false);
 
   const [pageIndex, setPageIndex] = useState(0);
   const [filterNom, setFilterNom] = useState('');
@@ -109,7 +115,8 @@ export default function UsersPage() {
     setEditingId(null);
     setForm(emptyForm);
     setFilteredProvinces([]);
-    setTouched({ nom: false, prenom: false, email: false, role: false, etablissementCentreId: false });
+    setShowPassword(false);
+    setTouched({ nom: false, prenom: false, email: false, password: false, role: false, etablissementCentreId: false });
     setShowForm(true);
   }
 
@@ -119,12 +126,14 @@ export default function UsersPage() {
       nom: u.nom,
       prenom: u.prenom,
       email: u.email,
+      password: '',
       role: u.role,
       regionId: u.regionId ? String(u.regionId) : '',
       provinceId: u.provinceId ? String(u.provinceId) : '',
       etablissementCentreId: u.etablissementCentreId ? String(u.etablissementCentreId) : ''
     });
-    setTouched({ nom: false, prenom: false, email: false, role: false, etablissementCentreId: false });
+    setShowPassword(false);
+    setTouched({ nom: false, prenom: false, email: false, password: false, role: false, etablissementCentreId: false });
     setShowForm(true);
     if (u.regionId) {
       try {
@@ -161,30 +170,42 @@ export default function UsersPage() {
     setForm(f => ({ ...f, role, etablissementCentreId: needsEtab ? f.etablissementCentreId : '' }));
   }
 
+  const passwordInvalid = !editingId && form.password.length < 8;
+
   const formInvalid =
     !form.nom.trim() || !form.prenom.trim() || !EMAIL_RE.test(form.email) || !form.role ||
-    (requiresEtablissement && !form.etablissementCentreId);
+    passwordInvalid || (requiresEtablissement && !form.etablissementCentreId);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setTouched({ nom: true, prenom: true, email: true, role: true, etablissementCentreId: true });
+    setTouched({ nom: true, prenom: true, email: true, password: true, role: true, etablissementCentreId: true });
     if (formInvalid) return;
     setSaving(true);
     try {
-      const data: CreateUserRequest = {
-        nom: form.nom,
-        prenom: form.prenom,
-        email: form.email,
-        role: form.role as Role,
-        regionId: form.regionId ? Number(form.regionId) : undefined,
-        provinceId: form.provinceId ? Number(form.provinceId) : undefined,
-        etablissementCentreId: form.etablissementCentreId ? Number(form.etablissementCentreId) : undefined
-      };
       if (editingId) {
+        const data: UpdateUserRequest = {
+          nom: form.nom,
+          prenom: form.prenom,
+          email: form.email,
+          role: form.role as Role,
+          regionId: form.regionId ? Number(form.regionId) : undefined,
+          provinceId: form.provinceId ? Number(form.provinceId) : undefined,
+          etablissementCentreId: form.etablissementCentreId ? Number(form.etablissementCentreId) : undefined
+        };
         const updated = await api.updateUser(editingId, data);
         setAll(prev => prev.map(x => (x.id === updated.id ? updated : x)));
         showSuccess(t('ADMIN.USERS.UPDATED'));
       } else {
+        const data: CreateUserRequest = {
+          nom: form.nom,
+          prenom: form.prenom,
+          email: form.email,
+          password: form.password,
+          role: form.role as Role,
+          regionId: form.regionId ? Number(form.regionId) : undefined,
+          provinceId: form.provinceId ? Number(form.provinceId) : undefined,
+          etablissementCentreId: form.etablissementCentreId ? Number(form.etablissementCentreId) : undefined
+        };
         const created = await api.createUser(data);
         setAll(prev => [created, ...prev]);
         showSuccess(t('ADMIN.USERS.CREATED'));
@@ -208,12 +229,28 @@ export default function UsersPage() {
     }
   }
 
-  async function resendEmail(u: User) {
+  function openResetPassword(u: User) {
+    setResetPasswordUser(u);
+    setNewPassword('');
+  }
+
+  function closeResetPassword() {
+    setResetPasswordUser(null);
+    setNewPassword('');
+  }
+
+  async function submitResetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (!resetPasswordUser || newPassword.length < 8) return;
+    setResettingPassword(true);
     try {
-      await api.resendActivation(u.id);
-      showSuccess(t('ADMIN.USERS.EMAIL_RESENT'));
-    } catch {
-      showError(t('COMMON.ERROR'));
+      await api.resetUserPassword(resetPasswordUser.id, newPassword);
+      showSuccess(t('ADMIN.USERS.PASSWORD_RESET_SUCCESS'));
+      closeResetPassword();
+    } catch (err: any) {
+      showError(err?.message || t('COMMON.ERROR'));
+    } finally {
+      setResettingPassword(false);
     }
   }
 
@@ -317,6 +354,22 @@ export default function UsersPage() {
                 />
                 {touched.email && !EMAIL_RE.test(form.email) && <span className="err">{t('ADMIN.USERS.EMAIL_INVALID')}</span>}
               </div>
+              {!editingId && (
+                <div className="field">
+                  <label>{t('ADMIN.USERS.PASSWORD_LABEL')}</label>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={form.password}
+                    onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
+                    onBlur={() => setTouched(tc => ({ ...tc, password: true }))}
+                    autoComplete="new-password"
+                  />
+                  <button type="button" className="show-password-toggle" onClick={() => setShowPassword(s => !s)}>
+                    {showPassword ? t('ADMIN.USERS.HIDE_PASSWORD') : t('ADMIN.USERS.SHOW_PASSWORD')}
+                  </button>
+                  {touched.password && passwordInvalid && <span className="err">{t('ADMIN.USERS.PASSWORD_MIN_LENGTH')}</span>}
+                </div>
+              )}
               <div className="field">
                 <label>{t('ADMIN.USERS.ROLE_LABEL')}</label>
                 <select
@@ -363,23 +416,48 @@ export default function UsersPage() {
                 </div>
               )}
             </div>
-            {!editingId && (
-              <div className="form-info">
-                <Icon name="info" />
-                {t('ADMIN.USERS.ACTIVATION_INFO')}
-              </div>
-            )}
             <div className="form-btns">
               <button type="button" className="btn btn-outline" onClick={closeForm}>{t('COMMON.CANCEL')}</button>
               <button type="submit" className="btn btn-primary" disabled={formInvalid || saving}>
                 {saving ? (
                   <span className="spinner spinner-sm" />
                 ) : (
-                  editingId ? t('COMMON.SAVE') : t('ADMIN.USERS.CREATE_AND_SEND')
+                  editingId ? t('COMMON.SAVE') : t('COMMON.ADD')
                 )}
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {resetPasswordUser && (
+        <div className="modal-overlay" onClick={closeResetPassword}>
+          <div className="siipe-card modal-card" onClick={e => e.stopPropagation()}>
+            <h3 className="form-card-title">
+              {t('ADMIN.USERS.RESET_PASSWORD_TITLE_FOR', { name: `${resetPasswordUser.nom} ${resetPasswordUser.prenom}` })}
+            </h3>
+            <form onSubmit={submitResetPassword}>
+              <div className="field">
+                <label>{t('ADMIN.USERS.NEW_PASSWORD_LABEL')}</label>
+                <input
+                  type="text"
+                  value={newPassword}
+                  onChange={e => setNewPassword(e.target.value)}
+                  autoComplete="new-password"
+                  autoFocus
+                />
+                {newPassword.length > 0 && newPassword.length < 8 && (
+                  <span className="err">{t('ADMIN.USERS.PASSWORD_MIN_LENGTH')}</span>
+                )}
+              </div>
+              <div className="form-btns">
+                <button type="button" className="btn btn-outline" onClick={closeResetPassword}>{t('COMMON.CANCEL')}</button>
+                <button type="submit" className="btn btn-primary" disabled={newPassword.length < 8 || resettingPassword}>
+                  {resettingPassword ? <span className="spinner spinner-sm" /> : t('ADMIN.USERS.RESET_PASSWORD_TITLE')}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
@@ -431,11 +509,9 @@ export default function UsersPage() {
                       <button className="action-btn edit" onClick={() => openEditForm(u)} title={t('COMMON.EDIT')}>
                         <Icon name="edit" />
                       </button>
-                      {!u.active && (
-                        <button className="action-btn" onClick={() => resendEmail(u)} title={t('ADMIN.USERS.RESEND_EMAIL_TITLE')}>
-                          <Icon name="email" />
-                        </button>
-                      )}
+                      <button className="action-btn" onClick={() => openResetPassword(u)} title={t('ADMIN.USERS.RESET_PASSWORD_TITLE')}>
+                        <Icon name="lock_reset" />
+                      </button>
                       <button className="action-btn delete" onClick={() => deleteUser(u)} title={t('COMMON.DELETE')}>
                         <Icon name="delete" />
                       </button>
@@ -472,18 +548,22 @@ export default function UsersPage() {
       )}
 
       <style jsx>{`
+        .modal-overlay {
+          position: fixed; inset: 0; background: rgba(16, 24, 40, 0.5);
+          display: flex; align-items: center; justify-content: center;
+          z-index: 100; padding: var(--space-4);
+        }
+        .modal-card { width: 100%; max-width: 420px; }
         .filter-grid {
           display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
           gap: var(--space-4); align-items: end;
         }
         .reset-field { justify-content: flex-end; }
         .form-card-title { font-size: var(--font-md); margin-bottom: var(--space-4); }
-        .form-info {
-          display: flex; align-items: center; gap: 8px;
-          background: var(--color-accent-surface); color: var(--color-accent); padding: 10px 14px;
-          border-radius: var(--radius-sm); font-size: var(--font-sm); margin-bottom: 16px;
+        .show-password-toggle {
+          background: none; border: none; cursor: pointer; padding: 0; margin-top: 4px;
+          color: var(--color-primary); font-size: var(--font-xs); font-weight: 500;
         }
-        .form-info :global(.material-icons) { font-size: 18px; }
         .form-btns { display: flex; justify-content: flex-end; gap: var(--space-2); }
         .err { color: var(--color-danger); font-size: var(--font-xs); }
         .table-meta { margin-bottom: var(--space-3); }

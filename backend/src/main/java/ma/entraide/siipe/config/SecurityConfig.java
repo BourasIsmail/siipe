@@ -44,10 +44,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/api/auth/**",
-                                "/api/auth/reset-password/**"
-                        ).permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/files/**", "/api/files").permitAll()
                         // Spring Boot forwards every error response to /error to render it; on this
                         // stateless setup the JWT filter (OncePerRequestFilter) doesn't re-run on that

@@ -51,13 +51,7 @@ public class User implements UserDetails {
 
     @Column(nullable = false)
     @Builder.Default
-    private boolean active = false;
-
-    @Column
-    private String resetPasswordToken;
-
-    @Column
-    private LocalDateTime resetPasswordTokenExpiry;
+    private boolean active = true;
 
     @Column(nullable = false, updatable = false)
     @Builder.Default

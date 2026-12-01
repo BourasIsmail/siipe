@@ -34,7 +34,7 @@ public class BeneficiaireController {
             if (user.getEtablissementCentre() == null) return ResponseEntity.ok(List.of());
             return ResponseEntity.ok(beneficiaireService.getByEtablissement(user.getEtablissementCentre().getId()));
         }
-        if (user.getRole() == Role.ROLE_DELEGUE) {
+        if (isProvinceScoped(user)) {
             if (user.getProvince() == null) return ResponseEntity.ok(List.of());
             return ResponseEntity.ok(beneficiaireService.getByProvince(user.getProvince().getId()));
         }
@@ -67,7 +67,7 @@ public class BeneficiaireController {
         Long filteredRegionId = regionId;
         if (user.getRole() == Role.ROLE_DIRECTEUR_CENTRALE || user.getRole() == Role.ROLE_ASSISTANTE_SOCIALE) {
             filteredEtablissementId = user.getEtablissementCentre() != null ? user.getEtablissementCentre().getId() : -1L;
-        } else if (user.getRole() == Role.ROLE_DELEGUE) {
+        } else if (isProvinceScoped(user)) {
             filteredProvinceId = user.getProvince() != null ? user.getProvince().getId() : -1L;
         } else if (user.getRole() == Role.ROLE_COORDINATION) {
             filteredRegionId = user.getRegion() != null ? user.getRegion().getId() : -1L;
@@ -93,7 +93,7 @@ public class BeneficiaireController {
             if (userEtablissementId == null || !userEtablissementId.equals(etablissementCentreId)) {
                 throw new AccessDeniedException("Accès refusé : ce bénéficiaire n'appartient pas à votre établissement");
             }
-        } else if (user.getRole() == Role.ROLE_DELEGUE) {
+        } else if (isProvinceScoped(user)) {
             Long userProvinceId = user.getProvince() != null ? user.getProvince().getId() : null;
             if (userProvinceId == null || !userProvinceId.equals(provinceId)) {
                 throw new AccessDeniedException("Accès refusé : ce bénéficiaire n'appartient pas à votre province");
@@ -139,6 +139,14 @@ public class BeneficiaireController {
                                                             @AuthenticationPrincipal User user) {
         checkOwnEtablissementScope(user, beneficiaireService.getById(id).getEtablissementCentreId());
         return ResponseEntity.ok(beneficiaireService.uploadPhoto(id, file));
+    }
+
+    // ROLE_CHEF_SERVICE/ROLE_CHEF_DIVISION are scoped like ROLE_DELEGUE (by
+    // province) rather than seeing every province nationally.
+    private boolean isProvinceScoped(User user) {
+        return user.getRole() == Role.ROLE_DELEGUE
+                || user.getRole() == Role.ROLE_CHEF_SERVICE
+                || user.getRole() == Role.ROLE_CHEF_DIVISION;
     }
 
     private void checkOwnEtablissementScope(User user, Long etablissementCentreId) {
