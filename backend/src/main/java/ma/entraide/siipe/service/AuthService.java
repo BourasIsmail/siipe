@@ -1,6 +1,7 @@
 package ma.entraide.siipe.service;
 
 import lombok.RequiredArgsConstructor;
+import ma.entraide.siipe.dto.request.ChangePasswordRequest;
 import ma.entraide.siipe.dto.request.LoginRequest;
 import ma.entraide.siipe.dto.response.LoginResponse;
 import ma.entraide.siipe.entity.User;
@@ -11,6 +12,7 @@ import ma.entraide.siipe.util.JwtUtil;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,6 +22,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
+    private final PasswordEncoder passwordEncoder;
 
     public LoginResponse login(LoginRequest request) {
         try {
@@ -48,5 +51,13 @@ public class AuthService {
                 .etablissementCentreId(user.getEtablissementCentre() != null ? user.getEtablissementCentre().getId() : null)
                 .etablissementCentreNom(user.getEtablissementCentre() != null ? user.getEtablissementCentre().getNomFr() : null)
                 .build();
+    }
+
+    public void changeOwnPassword(User user, ChangePasswordRequest request) {
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new BadRequestException("Mot de passe actuel incorrect");
+        }
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
     }
 }

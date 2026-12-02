@@ -36,6 +36,11 @@ public class SubventionService {
                 .map(this::toResponse).collect(Collectors.toList());
     }
 
+    public List<SubventionResponse> getByProvince(Long provinceId) {
+        return subventionRepo.findByEtablissementProvinceIdAndDeletedFalse(provinceId).stream()
+                .map(this::toResponse).collect(Collectors.toList());
+    }
+
     public SubventionResponse create(SubventionRequest request) {
         Subvention s = new Subvention();
         mapRequestToEntity(request, s);
@@ -103,6 +108,10 @@ public class SubventionService {
                 .partenaireNom(s.getPartenaire() != null ? s.getPartenaire().getNomFr() : null)
                 .etablissementId(s.getEtablissement() != null ? s.getEtablissement().getId() : null)
                 .etablissementNom(s.getEtablissement() != null ? s.getEtablissement().getNomFr() : null)
+                .provinceId(s.getEtablissement() != null && s.getEtablissement().getProvince() != null
+                        ? s.getEtablissement().getProvince().getId() : null)
+                .provinceNom(s.getEtablissement() != null && s.getEtablissement().getProvince() != null
+                        ? s.getEtablissement().getProvince().getNomFr() : null)
                 .regionId(s.getEtablissement() != null && s.getEtablissement().getRegion() != null
                         ? s.getEtablissement().getRegion().getId() : null)
                 .regionNom(s.getEtablissement() != null && s.getEtablissement().getRegion() != null

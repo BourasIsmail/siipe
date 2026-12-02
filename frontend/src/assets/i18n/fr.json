@@ -7,6 +7,11 @@
     "PERSONNEL": "Gestion du personnel",
     "ADMIN": "Administration",
     "LOGOUT": "Se déconnecter",
+    "CHANGE_PASSWORD": "Changer mon mot de passe",
+    "CURRENT_PASSWORD_LABEL": "Mot de passe actuel",
+    "NEW_PASSWORD_LABEL": "Nouveau mot de passe",
+    "PASSWORD_MIN_LENGTH": "8 caractères minimum",
+    "PASSWORD_CHANGE_SUCCESS": "Mot de passe modifié avec succès",
     "PIN": "Épingler le menu",
     "SEARCH_PLACEHOLDER": "Rechercher un dossier, un nom, un numéro..."
   },

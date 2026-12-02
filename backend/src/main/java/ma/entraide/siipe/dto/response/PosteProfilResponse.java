@@ -19,4 +19,8 @@ public class PosteProfilResponse {
     private Integer nombrePourvu;
     private Long etablissementCentreId;
     private String etablissementCentreNom;
+    private Long provinceId;
+    private String provinceNom;
+    private Long regionId;
+    private String regionNom;
 }

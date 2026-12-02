@@ -149,7 +149,7 @@ export function BeneficiaireForm({ id }: { id?: string }) {
   const [submitted, setSubmitted] = useState(false);
 
   function restrictToOwnEtablissement() {
-    return hasRole('ROLE_ASSISTANTE_SOCIALE');
+    return hasRole('ROLE_ASSISTANTE_SOCIALE') || hasRole('ROLE_DIRECTEUR_CENTRALE');
   }
 
   useEffect(() => {

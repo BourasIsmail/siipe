@@ -82,6 +82,8 @@ export const api = {
   // ---- AUTH ----
   login: (data: { email: string; password: string }) =>
     request<any>('/auth/login', { method: 'POST', body: data }),
+  changeMyPassword: (currentPassword: string, newPassword: string) =>
+    request<any>('/auth/change-password', { method: 'PUT', body: { currentPassword, newPassword } }),
 
   // ---- GEO ----
   getRegions: () => request<any[]>('/geo/regions'),

@@ -39,7 +39,7 @@ function humanize(value: string): string {
 }
 
 export default function PersonnelListPage() {
-  const { isAdmin, canEditPersonnel } = useAuth();
+  const { canDelete, canEditPersonnel } = useAuth();
   const { t } = useI18n();
   const { showSuccess, showError } = useToast();
 
@@ -254,7 +254,7 @@ export default function PersonnelListPage() {
                           <Icon name="edit" />
                         </Link>
                       )}
-                      {isAdmin() && (
+                      {canDelete() && (
                         <button className="action-btn delete" onClick={() => handleDelete(p)} title={t('COMMON.DELETE')}>
                           <Icon name="delete" />
                         </button>

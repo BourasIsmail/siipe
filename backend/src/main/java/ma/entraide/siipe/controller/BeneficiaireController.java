@@ -8,6 +8,7 @@ import ma.entraide.siipe.entity.User;
 import ma.entraide.siipe.enums.Role;
 import ma.entraide.siipe.enums.Sexe;
 import ma.entraide.siipe.enums.SituationDifficulte;
+import ma.entraide.siipe.repository.EtablissementCentreRepository;
 import ma.entraide.siipe.service.BeneficiaireService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,7 @@ import java.util.List;
 public class BeneficiaireController {
 
     private final BeneficiaireService beneficiaireService;
+    private final EtablissementCentreRepository etablissementCentreRepository;
 
     @GetMapping
     public ResponseEntity<List<BeneficiaireResponse>> getAll(@AuthenticationPrincipal User user) {
@@ -107,37 +109,37 @@ public class BeneficiaireController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_ASSISTANTE_SOCIALE')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_ASSISTANTE_SOCIALE','ROLE_DIRECTEUR_CENTRALE','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
     public ResponseEntity<BeneficiaireResponse> create(@Valid @RequestBody BeneficiaireRequest request,
                                                         @AuthenticationPrincipal User user) {
-        checkOwnEtablissementScope(user, request.getEtablissementCentreId());
+        checkWriteScope(user, request.getEtablissementCentreId());
         return ResponseEntity.status(HttpStatus.CREATED).body(beneficiaireService.create(request));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_ASSISTANTE_SOCIALE')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_ASSISTANTE_SOCIALE','ROLE_DIRECTEUR_CENTRALE','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
     public ResponseEntity<BeneficiaireResponse> update(@PathVariable Long id,
                                                        @Valid @RequestBody BeneficiaireRequest request,
                                                        @AuthenticationPrincipal User user) {
-        checkOwnEtablissementScope(user, beneficiaireService.getById(id).getEtablissementCentreId());
-        checkOwnEtablissementScope(user, request.getEtablissementCentreId());
+        checkWriteScope(user, beneficiaireService.getById(id).getEtablissementCentreId());
+        checkWriteScope(user, request.getEtablissementCentreId());
         return ResponseEntity.ok(beneficiaireService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_ASSISTANTE_SOCIALE')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_ASSISTANTE_SOCIALE','ROLE_DIRECTEUR_CENTRALE','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
-        checkOwnEtablissementScope(user, beneficiaireService.getById(id).getEtablissementCentreId());
+        checkWriteScope(user, beneficiaireService.getById(id).getEtablissementCentreId());
         beneficiaireService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/photo")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_ASSISTANTE_SOCIALE')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_ASSISTANTE_SOCIALE','ROLE_DIRECTEUR_CENTRALE','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
     public ResponseEntity<BeneficiaireResponse> uploadPhoto(@PathVariable Long id,
                                                             @RequestParam("file") MultipartFile file,
                                                             @AuthenticationPrincipal User user) {
-        checkOwnEtablissementScope(user, beneficiaireService.getById(id).getEtablissementCentreId());
+        checkWriteScope(user, beneficiaireService.getById(id).getEtablissementCentreId());
         return ResponseEntity.ok(beneficiaireService.uploadPhoto(id, file));
     }
 
@@ -149,13 +151,45 @@ public class BeneficiaireController {
                 || user.getRole() == Role.ROLE_CHEF_DIVISION;
     }
 
-    private void checkOwnEtablissementScope(User user, Long etablissementCentreId) {
-        if (user.getRole() == Role.ROLE_ASSISTANTE_SOCIALE) {
+    // Create/update/delete/photo scope check for every role allowed to
+    // write here: ASSISTANTE_SOCIALE/DIRECTEUR_CENTRALE to their own
+    // établissement, DELEGUE/CHEF_SERVICE/CHEF_DIVISION to their province,
+    // COORDINATION to their région — resolved through the target
+    // établissement since the request only carries etablissementCentreId.
+    private void checkWriteScope(User user, Long etablissementCentreId) {
+        if (user.getRole() == Role.ROLE_ADMIN) return;
+        if (user.getRole() == Role.ROLE_ASSISTANTE_SOCIALE || user.getRole() == Role.ROLE_DIRECTEUR_CENTRALE) {
             Long userEtablissementId = user.getEtablissementCentre() != null ? user.getEtablissementCentre().getId() : null;
             if (userEtablissementId == null || !userEtablissementId.equals(etablissementCentreId)) {
                 throw new AccessDeniedException("Accès refusé : ce bénéficiaire n'appartient pas à votre établissement");
             }
+        } else if (isProvinceScoped(user)) {
+            Long userProvinceId = user.getProvince() != null ? user.getProvince().getId() : null;
+            Long targetProvinceId = resolveProvinceId(etablissementCentreId);
+            if (userProvinceId == null || targetProvinceId == null || !userProvinceId.equals(targetProvinceId)) {
+                throw new AccessDeniedException("Accès refusé : ce bénéficiaire n'appartient pas à votre province");
+            }
+        } else if (user.getRole() == Role.ROLE_COORDINATION) {
+            Long userRegionId = user.getRegion() != null ? user.getRegion().getId() : null;
+            Long targetRegionId = resolveRegionId(etablissementCentreId);
+            if (userRegionId == null || targetRegionId == null || !userRegionId.equals(targetRegionId)) {
+                throw new AccessDeniedException("Accès refusé : ce bénéficiaire n'appartient pas à votre région");
+            }
         }
+    }
+
+    private Long resolveProvinceId(Long etablissementCentreId) {
+        if (etablissementCentreId == null) return null;
+        return etablissementCentreRepository.findById(etablissementCentreId)
+                .map(e -> e.getProvince() != null ? e.getProvince().getId() : null)
+                .orElse(null);
+    }
+
+    private Long resolveRegionId(Long etablissementCentreId) {
+        if (etablissementCentreId == null) return null;
+        return etablissementCentreRepository.findById(etablissementCentreId)
+                .map(e -> e.getRegion() != null ? e.getRegion().getId() : null)
+                .orElse(null);
     }
 
     // --- Sub-situations ---

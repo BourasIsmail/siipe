@@ -40,10 +40,15 @@ type TabKey = 'inscription' | 'famille' | 'besoin' | 'prestations' | 'sociale' |
 export default function BeneficiaireDetailPage() {
   const params = useParams<{ id: string }>();
   const beneficiaireId = Number(params.id);
-  const { canManageBeneficiaires } = useAuth();
+  const { canManageBeneficiaires, hasAnyRole } = useAuth();
   const { t } = useI18n();
   const { showSuccess, showError } = useToast();
   const canEdit = canManageBeneficiaires();
+  // Medical/social/judicial sub-records and school files stay restricted to
+  // ADMIN/ASSISTANTE_SOCIALE on the backend — the broader canEdit above only
+  // covers the bénéficiaire's own fields now that DIRECTEUR_CENTRALE and the
+  // province/région roles also have full CRUD on the bénéficiaire itself.
+  const canEditSubRecords = hasAnyRole(['ROLE_ADMIN', 'ROLE_ASSISTANTE_SOCIALE']);
 
   const [beneficiaire, setBeneficiaire] = useState<Beneficiaire | null>(null);
   const [loading, setLoading] = useState(true);
@@ -531,7 +536,7 @@ export default function BeneficiaireDetailPage() {
 
           <div className="tab-header">
             <span className="text-secondary">{t('BENEFICIAIRE.DETAIL.BESOIN_COUNT', { count: besoins.length })}</span>
-            {canEdit && (
+            {canEditSubRecords && (
               <button className="btn btn-primary btn-sm" onClick={() => showAddForm('besoin')}>
                 <Icon name="add" /> {t('COMMON.ADD')}
               </button>
@@ -636,7 +641,7 @@ export default function BeneficiaireDetailPage() {
 
           <div className="tab-header">
             <span className="text-secondary">{t('BENEFICIAIRE.DETAIL.PRESTATION_COUNT', { count: prestationsBeneficiaire.length })}</span>
-            {canEdit && (
+            {canEditSubRecords && (
               <button className="btn btn-primary btn-sm" onClick={() => showAddForm('prestation')}>
                 <Icon name="add" /> {t('COMMON.ADD')}
               </button>
@@ -672,7 +677,7 @@ export default function BeneficiaireDetailPage() {
                             <Icon name="description" />
                           </a>
                         )}
-                        {canEdit && (
+                        {canEditSubRecords && (
                           <label className="action-btn" title={t('BENEFICIAIRE.DETAIL.UPLOAD')}>
                             <Icon name="upload" />
                             <input type="file" hidden onChange={e => uploadPieceJointePrestation(e, p.id!)} />
@@ -748,7 +753,7 @@ export default function BeneficiaireDetailPage() {
 
           <div className="tab-header">
             <span className="text-secondary">{t('BENEFICIAIRE.DETAIL.REGISTRATION_COUNT', { count: situationsSociales.length })}</span>
-            {canEdit && (
+            {canEditSubRecords && (
               <button className="btn btn-primary btn-sm" onClick={() => showAddForm('sociale')}>
                 <Icon name="add" /> {t('COMMON.ADD')}
               </button>
@@ -842,7 +847,7 @@ export default function BeneficiaireDetailPage() {
 
           <div className="tab-header">
             <span className="text-secondary">{t('BENEFICIAIRE.DETAIL.REGISTRATION_COUNT', { count: situationsMedicales.length })}</span>
-            {canEdit && (
+            {canEditSubRecords && (
               <button className="btn btn-primary btn-sm" onClick={() => showAddForm('medicale')}>
                 <Icon name="add" /> {t('COMMON.ADD')}
               </button>
@@ -875,7 +880,7 @@ export default function BeneficiaireDetailPage() {
                             <Icon name="description" />
                           </a>
                         )}
-                        {canEdit && (
+                        {canEditSubRecords && (
                           <label className="action-btn" title={t('BENEFICIAIRE.DETAIL.UPLOAD')}>
                             <Icon name="upload" />
                             <input type="file" hidden onChange={e => uploadCertificatMedical(e, s.id!)} />
@@ -950,7 +955,7 @@ export default function BeneficiaireDetailPage() {
 
           <div className="tab-header">
             <span className="text-secondary">{t('BENEFICIAIRE.DETAIL.REGISTRATION_COUNT', { count: situationsJudiciaires.length })}</span>
-            {canEdit && (
+            {canEditSubRecords && (
               <button className="btn btn-primary btn-sm" onClick={() => showAddForm('judiciaire')}>
                 <Icon name="add" /> {t('COMMON.ADD')}
               </button>
@@ -982,7 +987,7 @@ export default function BeneficiaireDetailPage() {
                             <Icon name="description" />
                           </a>
                         )}
-                        {canEdit && (
+                        {canEditSubRecords && (
                           <label className="action-btn">
                             <Icon name="upload" />
                             <input type="file" hidden onChange={e => uploadPieceJointeJudiciaire(e, s.id!)} />
@@ -1038,7 +1043,7 @@ export default function BeneficiaireDetailPage() {
 
           <div className="tab-header">
             <span className="text-secondary">{t('BENEFICIAIRE.DETAIL.DOSSIER_COUNT', { count: dossiers.length })}</span>
-            {canEdit && (
+            {canEditSubRecords && (
               <button className="btn btn-primary btn-sm" onClick={() => showAddForm('dossier')}>
                 <Icon name="add" /> {t('COMMON.ADD')}
               </button>
@@ -1068,7 +1073,7 @@ export default function BeneficiaireDetailPage() {
                             <Icon name="description" />
                           </a>
                         )}
-                        {canEdit && (
+                        {canEditSubRecords && (
                           <label className="action-btn">
                             <Icon name="upload" />
                             <input type="file" hidden onChange={e => uploadPieceJointeDossier(e, d.id!)} />
@@ -1128,7 +1133,7 @@ export default function BeneficiaireDetailPage() {
 
           <div className="tab-header">
             <span className="text-secondary">{t('BENEFICIAIRE.DETAIL.CONTACT_COUNT', { count: accompagnements.length })}</span>
-            {canEdit && (
+            {canEditSubRecords && (
               <button className="btn btn-primary btn-sm" onClick={() => showAddForm('contact')}>
                 <Icon name="add" /> {t('COMMON.ADD')}
               </button>

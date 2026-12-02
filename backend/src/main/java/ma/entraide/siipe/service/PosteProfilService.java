@@ -29,6 +29,20 @@ public class PosteProfilService {
                 .map(this::toResponse).collect(Collectors.toList());
     }
 
+    public List<PosteProfilResponse> getByProvince(Long provinceId) {
+        return posteProfilRepo.findByEtablissementCentreProvinceIdAndDeletedFalse(provinceId).stream()
+                .map(this::toResponse).collect(Collectors.toList());
+    }
+
+    public List<PosteProfilResponse> getByRegion(Long regionId) {
+        return posteProfilRepo.findByEtablissementCentreRegionIdAndDeletedFalse(regionId).stream()
+                .map(this::toResponse).collect(Collectors.toList());
+    }
+
+    public PosteProfilResponse getById(Long id) {
+        return toResponse(findById(id));
+    }
+
     public PosteProfilResponse create(PosteProfilRequest request) {
         PosteProfil p = new PosteProfil();
         mapRequestToEntity(request, p);
@@ -79,6 +93,14 @@ public class PosteProfilService {
                 .nombrePourvu(p.getNombrePourvu())
                 .etablissementCentreId(p.getEtablissementCentre() != null ? p.getEtablissementCentre().getId() : null)
                 .etablissementCentreNom(p.getEtablissementCentre() != null ? p.getEtablissementCentre().getNomFr() : null)
+                .provinceId(p.getEtablissementCentre() != null && p.getEtablissementCentre().getProvince() != null
+                        ? p.getEtablissementCentre().getProvince().getId() : null)
+                .provinceNom(p.getEtablissementCentre() != null && p.getEtablissementCentre().getProvince() != null
+                        ? p.getEtablissementCentre().getProvince().getNomFr() : null)
+                .regionId(p.getEtablissementCentre() != null && p.getEtablissementCentre().getRegion() != null
+                        ? p.getEtablissementCentre().getRegion().getId() : null)
+                .regionNom(p.getEtablissementCentre() != null && p.getEtablissementCentre().getRegion() != null
+                        ? p.getEtablissementCentre().getRegion().getNomFr() : null)
                 .build();
     }
 }

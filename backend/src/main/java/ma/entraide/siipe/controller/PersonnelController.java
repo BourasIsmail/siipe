@@ -6,6 +6,7 @@ import ma.entraide.siipe.dto.request.PersonnelRequest;
 import ma.entraide.siipe.dto.response.PersonnelResponse;
 import ma.entraide.siipe.entity.User;
 import ma.entraide.siipe.enums.Role;
+import ma.entraide.siipe.repository.EtablissementCentreRepository;
 import ma.entraide.siipe.service.PersonnelService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,14 +20,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/personnel")
-@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE')")
+@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
 @RequiredArgsConstructor
 public class PersonnelController {
 
     private final PersonnelService personnelService;
+    private final EtablissementCentreRepository etablissementCentreRepository;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE','ROLE_COORDINATION')")
     public ResponseEntity<List<PersonnelResponse>> getAll(@AuthenticationPrincipal User user) {
         // DELEGUE, CHEF_SERVICE and CHEF_DIVISION only see personnel from their province
         if (isProvinceScoped(user)) {
@@ -42,7 +43,6 @@ public class PersonnelController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE','ROLE_COORDINATION')")
     public ResponseEntity<PersonnelResponse> getById(@PathVariable Long id, @AuthenticationPrincipal User user) {
         PersonnelResponse response = personnelService.getById(id);
         checkScope(user, response.getProvinceId(), response.getRegionId());
@@ -50,36 +50,47 @@ public class PersonnelController {
     }
 
     @GetMapping("/etablissement/{etablissementId}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE','ROLE_COORDINATION')")
     public ResponseEntity<List<PersonnelResponse>> getByEtablissement(@PathVariable Long etablissementId) {
         return ResponseEntity.ok(personnelService.getByEtablissement(etablissementId));
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE')")
-    public ResponseEntity<PersonnelResponse> create(@Valid @RequestBody PersonnelRequest request) {
+    public ResponseEntity<PersonnelResponse> create(@Valid @RequestBody PersonnelRequest request,
+                                                     @AuthenticationPrincipal User user) {
+        checkWriteScope(user, request.getEtablissementCentreId());
         return ResponseEntity.status(HttpStatus.CREATED).body(personnelService.create(request));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE')")
     public ResponseEntity<PersonnelResponse> update(@PathVariable Long id,
-                                                    @Valid @RequestBody PersonnelRequest request) {
+                                                    @Valid @RequestBody PersonnelRequest request,
+                                                    @AuthenticationPrincipal User user) {
+        checkWriteScope(user, personnelService.getById(id).getEtablissementCentreId());
+        checkWriteScope(user, request.getEtablissementCentreId());
         return ResponseEntity.ok(personnelService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        checkWriteScope(user, personnelService.getById(id).getEtablissementCentreId());
         personnelService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/photo")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE')")
     public ResponseEntity<PersonnelResponse> uploadPhoto(@PathVariable Long id,
-                                                         @RequestParam("file") MultipartFile file) {
+                                                         @RequestParam("file") MultipartFile file,
+                                                         @AuthenticationPrincipal User user) {
+        checkWriteScope(user, personnelService.getById(id).getEtablissementCentreId());
         return ResponseEntity.ok(personnelService.uploadPhoto(id, file));
+    }
+
+    // ROLE_CHEF_SERVICE/ROLE_CHEF_DIVISION are scoped like ROLE_DELEGUE (by
+    // province) rather than seeing every province nationally.
+    private boolean isProvinceScoped(User user) {
+        return user.getRole() == Role.ROLE_DELEGUE
+                || user.getRole() == Role.ROLE_CHEF_SERVICE
+                || user.getRole() == Role.ROLE_CHEF_DIVISION;
     }
 
     private void checkScope(User user, Long provinceId, Long regionId) {
@@ -96,11 +107,34 @@ public class PersonnelController {
         }
     }
 
-    // ROLE_CHEF_SERVICE/ROLE_CHEF_DIVISION are scoped like ROLE_DELEGUE (by
-    // province) rather than seeing every province nationally.
-    private boolean isProvinceScoped(User user) {
-        return user.getRole() == Role.ROLE_DELEGUE
-                || user.getRole() == Role.ROLE_CHEF_SERVICE
-                || user.getRole() == Role.ROLE_CHEF_DIVISION;
+    private void checkWriteScope(User user, Long etablissementCentreId) {
+        if (user.getRole() == Role.ROLE_ADMIN) return;
+        if (isProvinceScoped(user)) {
+            Long userProvinceId = user.getProvince() != null ? user.getProvince().getId() : null;
+            Long targetProvinceId = resolveProvinceId(etablissementCentreId);
+            if (userProvinceId == null || targetProvinceId == null || !userProvinceId.equals(targetProvinceId)) {
+                throw new AccessDeniedException("Accès refusé : ce personnel n'appartient pas à votre province");
+            }
+        } else if (user.getRole() == Role.ROLE_COORDINATION) {
+            Long userRegionId = user.getRegion() != null ? user.getRegion().getId() : null;
+            Long targetRegionId = resolveRegionId(etablissementCentreId);
+            if (userRegionId == null || targetRegionId == null || !userRegionId.equals(targetRegionId)) {
+                throw new AccessDeniedException("Accès refusé : ce personnel n'appartient pas à votre région");
+            }
+        }
+    }
+
+    private Long resolveProvinceId(Long etablissementCentreId) {
+        if (etablissementCentreId == null) return null;
+        return etablissementCentreRepository.findById(etablissementCentreId)
+                .map(e -> e.getProvince() != null ? e.getProvince().getId() : null)
+                .orElse(null);
+    }
+
+    private Long resolveRegionId(Long etablissementCentreId) {
+        if (etablissementCentreId == null) return null;
+        return etablissementCentreRepository.findById(etablissementCentreId)
+                .map(e -> e.getRegion() != null ? e.getRegion().getId() : null)
+                .orElse(null);
     }
 }

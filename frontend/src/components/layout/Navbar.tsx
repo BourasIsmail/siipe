@@ -5,14 +5,17 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
+import { useToast } from '@/lib/toast';
+import { api, ApiError } from '@/lib/apiClient';
 import { Icon } from '@/components/Icon';
 
 interface NavChild { href: string; label: string; exact?: boolean; }
 interface NavGroup { key: string; label: string; href?: string; exact?: boolean; children?: NavChild[]; }
 
 export function Navbar() {
-  const { user, logout, hasAnyRole, canManagePersonnel, hasRole, isAdmin } = useAuth();
+  const { user, logout, hasAnyRole, canManagePersonnel, canManageBeneficiaires, isAdmin } = useAuth();
   const { t, lang, setLang } = useI18n();
+  const { showSuccess, showError } = useToast();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -20,6 +23,11 @@ export function Navbar() {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
 
   useEffect(() => {
     const closeAll = () => { setUserOpen(false); setOpenGroup(null); };
@@ -31,9 +39,9 @@ export function Navbar() {
 
   const initials = user ? `${user.nom?.charAt(0) || ''}${user.prenom?.charAt(0) || ''}`.toUpperCase() : '';
 
-  const canCreateBeneficiaire = hasAnyRole(['ROLE_ADMIN', 'ROLE_ASSISTANTE_SOCIALE']);
+  const canCreateBeneficiaire = canManageBeneficiaires();
   const canSeeEntites = hasAnyRole(['ROLE_ADMIN', 'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION', 'ROLE_COORDINATION']);
-  const canSeePersonnel = canManagePersonnel() || hasRole('ROLE_COORDINATION');
+  const canSeePersonnel = canManagePersonnel();
 
   const navGroups: NavGroup[] = [
     { key: 'dashboard', label: t('NAV.DASHBOARD'), href: '/dashboard' },
@@ -104,6 +112,35 @@ export function Navbar() {
     setUserOpen(o => !o);
   }
 
+  function openChangePassword() {
+    setUserOpen(false);
+    setCurrentPassword('');
+    setNewPassword('');
+    setChangePasswordOpen(true);
+  }
+
+  function closeChangePassword() {
+    setChangePasswordOpen(false);
+    setCurrentPassword('');
+    setNewPassword('');
+  }
+
+  async function submitChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (newPassword.length < 8) return;
+    setChangingPassword(true);
+    try {
+      await api.changeMyPassword(currentPassword, newPassword);
+      showSuccess(t('NAV.PASSWORD_CHANGE_SUCCESS'));
+      closeChangePassword();
+    } catch (err) {
+      const message = err instanceof ApiError ? err.body?.message : null;
+      showError(message || t('COMMON.ERROR'));
+    } finally {
+      setChangingPassword(false);
+    }
+  }
+
   return (
     <div className="navbar">
       <div className="bar">
@@ -165,6 +202,10 @@ export function Navbar() {
               </div>
             </div>
             <hr />
+            <button className="dropdown-item" onClick={openChangePassword}>
+              <Icon name="lock_reset" />
+              {t('NAV.CHANGE_PASSWORD')}
+            </button>
             <button className="dropdown-item logout" onClick={logout}>
               <Icon name="logout" />
               {t('NAV.LOGOUT')}
@@ -196,7 +237,56 @@ export function Navbar() {
         </nav>
       )}
 
+      {changePasswordOpen && (
+        <div className="modal-overlay" onClick={closeChangePassword}>
+          <div className="siipe-card modal-card" onClick={e => e.stopPropagation()}>
+            <h3 className="modal-title">{t('NAV.CHANGE_PASSWORD')}</h3>
+            <form onSubmit={submitChangePassword}>
+              <div className="field">
+                <label>{t('NAV.CURRENT_PASSWORD_LABEL')}</label>
+                <input
+                  type="password"
+                  value={currentPassword}
+                  onChange={e => setCurrentPassword(e.target.value)}
+                  autoComplete="current-password"
+                  autoFocus
+                />
+              </div>
+              <div className="field mt-2">
+                <label>{t('NAV.NEW_PASSWORD_LABEL')}</label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={e => setNewPassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+                {newPassword.length > 0 && newPassword.length < 8 && (
+                  <span className="err">{t('NAV.PASSWORD_MIN_LENGTH')}</span>
+                )}
+              </div>
+              <div className="form-btns">
+                <button type="button" className="btn btn-outline" onClick={closeChangePassword}>{t('COMMON.CANCEL')}</button>
+                <button type="submit" className="btn btn-primary" disabled={!currentPassword || newPassword.length < 8 || changingPassword}>
+                  {changingPassword ? <span className="spinner spinner-sm" /> : t('NAV.CHANGE_PASSWORD')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       <style jsx>{`
+        .modal-overlay {
+          position: fixed; inset: 0; background: rgba(16, 24, 40, 0.5);
+          display: flex; align-items: center; justify-content: center;
+          z-index: 200; padding: var(--space-4);
+        }
+        .modal-card { width: 100%; max-width: 380px; }
+        .modal-title { font-size: var(--font-md); margin-bottom: var(--space-4); }
+        .form-btns { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
+        .err { color: var(--color-danger); font-size: var(--font-xs); }
+        .spinner-sm { width: 16px; height: 16px; border-width: 2px; display: inline-block; }
+
         .navbar {
           background: var(--color-white);
           border-bottom: 1px solid var(--color-border);
