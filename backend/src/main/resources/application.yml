@@ -1,5 +1,8 @@
 server:
-  port: 8080
+  # Configurable because some deployments put a bridge nginx in front of
+  # this port (see docs/DEPLOIEMENT.md) and move the real backend to
+  # another port underneath it.
+  port: ${SERVER_PORT:8080}
 
 spring:
   datasource:
