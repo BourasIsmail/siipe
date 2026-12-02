@@ -12,6 +12,7 @@ public interface SubventionRepository extends JpaRepository<Subvention, Long> {
     List<Subvention> findByDeletedFalse();
     List<Subvention> findByEtablissementIdAndDeletedFalse(Long etablissementId);
     List<Subvention> findByEtablissementRegionIdAndDeletedFalse(Long regionId);
+    List<Subvention> findByEtablissementProvinceIdAndDeletedFalse(Long provinceId);
     List<Subvention> findByPartenaireIdAndDeletedFalse(Long partenaireId);
     List<Subvention> findByStatutAndDeletedFalse(StatutSubvention statut);
 }

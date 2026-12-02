@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { api } from '@/lib/apiClient';
+import { api, API_URL } from '@/lib/apiClient';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast';
@@ -36,7 +36,7 @@ function formatDate(d: string | undefined): string {
 }
 
 function getFileUrl(path: string): string {
-  return `http://localhost:8080/api/files?path=${path}`;
+  return `${API_URL}/files?path=${path}`;
 }
 
 export default function FormationsPage() {

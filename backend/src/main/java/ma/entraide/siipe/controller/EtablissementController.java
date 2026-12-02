@@ -52,48 +52,42 @@ public class EtablissementController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
     public ResponseEntity<EtablissementResponse> create(@Valid @RequestBody EtablissementRequest request,
                                                          @AuthenticationPrincipal User user) {
-        checkProvinceScope(user, request.getProvinceId());
+        checkScope(user, request.getProvinceId(), request.getRegionId());
         return ResponseEntity.status(HttpStatus.CREATED).body(etablissementService.create(request));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
     public ResponseEntity<EtablissementResponse> update(@PathVariable Long id,
                                                         @Valid @RequestBody EtablissementRequest request,
                                                         @AuthenticationPrincipal User user) {
-        checkProvinceScope(user, etablissementService.getById(id).getProvinceId());
-        checkProvinceScope(user, request.getProvinceId());
+        EtablissementResponse existing = etablissementService.getById(id);
+        checkScope(user, existing.getProvinceId(), existing.getRegionId());
+        checkScope(user, request.getProvinceId(), request.getRegionId());
         return ResponseEntity.ok(etablissementService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
-        checkProvinceScope(user, etablissementService.getById(id).getProvinceId());
+        EtablissementResponse existing = etablissementService.getById(id);
+        checkScope(user, existing.getProvinceId(), existing.getRegionId());
         etablissementService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/files/{fileType}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_DIRECTEUR_CENTRALE')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
     public ResponseEntity<EtablissementResponse> uploadFile(@PathVariable Long id,
                                                             @PathVariable String fileType,
                                                             @RequestParam("file") MultipartFile file,
                                                             @AuthenticationPrincipal User user) {
-        checkProvinceScope(user, etablissementService.getById(id).getProvinceId());
+        EtablissementResponse existing = etablissementService.getById(id);
+        checkScope(user, existing.getProvinceId(), existing.getRegionId());
         return ResponseEntity.ok(etablissementService.uploadFile(id, file, fileType));
-    }
-
-    private void checkProvinceScope(User user, Long provinceId) {
-        if (isProvinceScoped(user)) {
-            Long userProvinceId = user.getProvince() != null ? user.getProvince().getId() : null;
-            if (userProvinceId == null || !userProvinceId.equals(provinceId)) {
-                throw new AccessDeniedException("Accès refusé : cet établissement n'appartient pas à votre province");
-            }
-        }
     }
 
     // ROLE_CHEF_SERVICE/ROLE_CHEF_DIVISION are scoped like ROLE_DELEGUE (by
@@ -105,8 +99,12 @@ public class EtablissementController {
     }
 
     private void checkScope(User user, Long provinceId, Long regionId) {
-        checkProvinceScope(user, provinceId);
-        if (user.getRole() == Role.ROLE_COORDINATION) {
+        if (isProvinceScoped(user)) {
+            Long userProvinceId = user.getProvince() != null ? user.getProvince().getId() : null;
+            if (userProvinceId == null || !userProvinceId.equals(provinceId)) {
+                throw new AccessDeniedException("Accès refusé : cet établissement n'appartient pas à votre province");
+            }
+        } else if (user.getRole() == Role.ROLE_COORDINATION) {
             Long userRegionId = user.getRegion() != null ? user.getRegion().getId() : null;
             if (userRegionId == null || !userRegionId.equals(regionId)) {
                 throw new AccessDeniedException("Accès refusé : cet établissement n'appartient pas à votre région");

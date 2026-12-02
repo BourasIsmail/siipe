@@ -10,4 +10,5 @@ public interface FormationContinueRepository extends JpaRepository<FormationCont
     List<FormationContinue> findByDeletedFalse();
     List<FormationContinue> findByEtablissementCentreIdAndDeletedFalse(Long etablissementId);
     List<FormationContinue> findByEtablissementCentreRegionIdAndDeletedFalse(Long regionId);
+    List<FormationContinue> findByEtablissementCentreProvinceIdAndDeletedFalse(Long provinceId);
 }

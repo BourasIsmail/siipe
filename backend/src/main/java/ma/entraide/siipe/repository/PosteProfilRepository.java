@@ -9,4 +9,6 @@ import java.util.List;
 public interface PosteProfilRepository extends JpaRepository<PosteProfil, Long> {
     List<PosteProfil> findByDeletedFalse();
     List<PosteProfil> findByEtablissementCentreIdAndDeletedFalse(Long etablissementId);
+    List<PosteProfil> findByEtablissementCentreProvinceIdAndDeletedFalse(Long provinceId);
+    List<PosteProfil> findByEtablissementCentreRegionIdAndDeletedFalse(Long regionId);
 }

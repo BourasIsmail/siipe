@@ -7,6 +7,11 @@
     "PERSONNEL": "إدارة الموارد البشرية",
     "ADMIN": "الإدارة",
     "LOGOUT": "تسجيل الخروج",
+    "CHANGE_PASSWORD": "تغيير كلمة المرور",
+    "CURRENT_PASSWORD_LABEL": "كلمة المرور الحالية",
+    "NEW_PASSWORD_LABEL": "كلمة المرور الجديدة",
+    "PASSWORD_MIN_LENGTH": "8 أحرف على الأقل",
+    "PASSWORD_CHANGE_SUCCESS": "تم تغيير كلمة المرور بنجاح",
     "PIN": "تثبيت القائمة",
     "SEARCH_PLACEHOLDER": "البحث عن ملف، اسم، أو رقم..."
   },

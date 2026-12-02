@@ -39,6 +39,11 @@ public class FormationContinueService {
                 .map(this::toResponse).collect(Collectors.toList());
     }
 
+    public List<FormationContinueResponse> getByProvince(Long provinceId) {
+        return formationRepo.findByEtablissementCentreProvinceIdAndDeletedFalse(provinceId).stream()
+                .map(this::toResponse).collect(Collectors.toList());
+    }
+
     public FormationContinueResponse getById(Long id) {
         return toResponse(findById(id));
     }
@@ -110,6 +115,10 @@ public class FormationContinueService {
                 .attestationUrl(f.getAttestationUrl())
                 .etablissementCentreId(f.getEtablissementCentre() != null ? f.getEtablissementCentre().getId() : null)
                 .etablissementCentreNom(f.getEtablissementCentre() != null ? f.getEtablissementCentre().getNomFr() : null)
+                .provinceId(f.getEtablissementCentre() != null && f.getEtablissementCentre().getProvince() != null
+                        ? f.getEtablissementCentre().getProvince().getId() : null)
+                .provinceNom(f.getEtablissementCentre() != null && f.getEtablissementCentre().getProvince() != null
+                        ? f.getEtablissementCentre().getProvince().getNomFr() : null)
                 .regionId(f.getEtablissementCentre() != null && f.getEtablissementCentre().getRegion() != null
                         ? f.getEtablissementCentre().getRegion().getId() : null)
                 .regionNom(f.getEtablissementCentre() != null && f.getEtablissementCentre().getRegion() != null
