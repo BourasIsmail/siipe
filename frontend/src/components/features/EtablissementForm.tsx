@@ -13,8 +13,8 @@ import { Icon } from '@/components/Icon';
 import type { Programme, Prestation, EtablissementCentre } from '@/lib/models/etablissement.model';
 import type { Region, Province } from '@/lib/models/geo.model';
 
-const ESRI_WORLD_IMAGERY_URL =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const ESRI_WORLD_STREET_MAP_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
 
 const markerIcon = L.icon({
   iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
@@ -366,8 +366,8 @@ export default function EtablissementForm({ id }: { id?: string }) {
       maxBoundsViscosity: 1.0
     }).setView([lat, lng], 6);
 
-    L.tileLayer(ESRI_WORLD_IMAGERY_URL, {
-      attribution: 'Imagery &copy; Esri',
+    L.tileLayer(ESRI_WORLD_STREET_MAP_URL, {
+      attribution: '&copy; Esri',
       noWrap: true,
       maxZoom: 19
     }).addTo(map);
@@ -436,14 +436,36 @@ export default function EtablissementForm({ id }: { id?: string }) {
   }, []);
 
   // ---- Validation ----
-  const nomFrInvalid = !form.nomFr;
-  const nomArInvalid = !form.nomAr;
-  const provinceInvalid = !form.provinceId;
-  const formInvalid = nomFrInvalid || nomArInvalid || provinceInvalid;
-
+  // Only the Identification and Localisation sections are mandatory;
+  // Données techniques, Documents and Programmes/Prestations stay optional.
   const showLoyerFields = form.loyer === 'true';
   const showLitigeField = form.litige === 'true';
   const showAutoriseField = form.autorise === 'true';
+
+  const nomFrInvalid = !form.nomFr;
+  const nomArInvalid = !form.nomAr;
+  const codeInvalid = !form.code;
+  const telephoneInvalid = !form.telephone;
+  const faxInvalid = !form.fax;
+  const adresseInvalid = !form.adresse;
+  const personneResponsableInvalid = !form.personneResponsableCentre;
+  const milieuInvalid = !form.milieu;
+  const typeLocalInvalid = !form.typeLocal;
+  const utilisationInvalid = !form.utilisation;
+  const loyerInvalid = !form.loyer;
+  const paieLoyerInvalid = showLoyerFields && !form.paieLoyer;
+  const montantLoyerInvalid = showLoyerFields && !form.montantLoyer;
+  const etatConstructionInvalid = !form.etatConstruction;
+
+  const regionInvalid = !form.regionId;
+  const provinceInvalid = !form.provinceId;
+  const latitudeInvalid = !form.latitude;
+  const longitudeInvalid = !form.longitude;
+
+  const formInvalid = nomFrInvalid || nomArInvalid || codeInvalid || telephoneInvalid || faxInvalid
+    || adresseInvalid || personneResponsableInvalid || milieuInvalid || typeLocalInvalid
+    || utilisationInvalid || loyerInvalid || paieLoyerInvalid || montantLoyerInvalid
+    || etatConstructionInvalid || regionInvalid || provinceInvalid || latitudeInvalid || longitudeInvalid;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -561,50 +583,57 @@ export default function EtablissementForm({ id }: { id?: string }) {
                 {nomArInvalid && touched.nomAr && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               <div className="field">
-                <label>{t('ETABLISSEMENT.CODE')}</label>
+                <label>{t('ETABLISSEMENT.CODE')} *</label>
                 <input
                   type="text"
                   value={form.code}
                   placeholder={t('ETABLISSEMENT.CODE')}
                   onChange={e => updateField('code', e.target.value)}
+                  onBlur={() => markTouched('code')}
                 />
+                {codeInvalid && touched.code && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
             </div>
             <div className="form-row">
               <div className="field">
-                <label>{t('ETABLISSEMENT.TELEPHONE')}</label>
-                <input type="text" value={form.telephone} placeholder="0600000000" onChange={e => updateField('telephone', e.target.value)} />
+                <label>{t('ETABLISSEMENT.TELEPHONE')} *</label>
+                <input type="text" value={form.telephone} placeholder="0600000000" onChange={e => updateField('telephone', e.target.value)} onBlur={() => markTouched('telephone')} />
+                {telephoneInvalid && touched.telephone && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               <div className="field">
-                <label>{t('ETABLISSEMENT.FAX')}</label>
-                <input type="text" value={form.fax} placeholder={t('ETABLISSEMENT.FAX')} onChange={e => updateField('fax', e.target.value)} />
+                <label>{t('ETABLISSEMENT.FAX')} *</label>
+                <input type="text" value={form.fax} placeholder={t('ETABLISSEMENT.FAX')} onChange={e => updateField('fax', e.target.value)} onBlur={() => markTouched('fax')} />
+                {faxInvalid && touched.fax && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               <div className="field">
-                <label>{t('ETABLISSEMENT.ADRESSE')}</label>
-                <input type="text" value={form.adresse} placeholder={t('ETABLISSEMENT.ADRESSE')} onChange={e => updateField('adresse', e.target.value)} />
+                <label>{t('ETABLISSEMENT.ADRESSE')} *</label>
+                <input type="text" value={form.adresse} placeholder={t('ETABLISSEMENT.ADRESSE')} onChange={e => updateField('adresse', e.target.value)} onBlur={() => markTouched('adresse')} />
+                {adresseInvalid && touched.adresse && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
             </div>
             <div className="form-row">
               <div className="field">
-                <label>{t('ETABLISSEMENT.FORM.PERSONNE_RESPONSABLE')}</label>
-                <select value={form.personneResponsableCentre} onChange={e => updateField('personneResponsableCentre', e.target.value)}>
+                <label>{t('ETABLISSEMENT.FORM.PERSONNE_RESPONSABLE')} *</label>
+                <select value={form.personneResponsableCentre} onChange={e => updateField('personneResponsableCentre', e.target.value)} onBlur={() => markTouched('personneResponsableCentre')}>
                   <option value="">{t('ETABLISSEMENT.FORM.SELECT_PLACEHOLDER')}</option>
                   {personnel.map(p => (
                     <option key={p.id} value={`${p.nom} ${p.prenom}`}>{p.nom} {p.prenom}</option>
                   ))}
                 </select>
+                {personneResponsableInvalid && touched.personneResponsableCentre && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               <div className="field">
-                <label>{t('ETABLISSEMENT.MILIEU')}</label>
-                <select value={form.milieu} onChange={e => updateField('milieu', e.target.value)}>
+                <label>{t('ETABLISSEMENT.MILIEU')} *</label>
+                <select value={form.milieu} onChange={e => updateField('milieu', e.target.value)} onBlur={() => markTouched('milieu')}>
                   <option value="">{t('ETABLISSEMENT.FORM.SELECT_PLACEHOLDER')}</option>
                   <option value="URBAIN">{t('ETABLISSEMENT.MILIEUX.URBAIN')}</option>
                   <option value="RURAL">{t('ETABLISSEMENT.MILIEUX.RURAL')}</option>
                 </select>
+                {milieuInvalid && touched.milieu && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               <div className="field">
-                <label>{t('ETABLISSEMENT.TYPE_LOCAL')}</label>
-                <select value={form.typeLocal} onChange={e => updateField('typeLocal', e.target.value)}>
+                <label>{t('ETABLISSEMENT.TYPE_LOCAL')} *</label>
+                <select value={form.typeLocal} onChange={e => updateField('typeLocal', e.target.value)} onBlur={() => markTouched('typeLocal')}>
                   <option value="">{t('ETABLISSEMENT.FORM.SELECT_PLACEHOLDER')}</option>
                   <option value="CENTRE_SOCIALE">{t('ETABLISSEMENT.TYPES.CENTRE_SOCIALE')}</option>
                   <option value="DELEGATION">{t('ETABLISSEMENT.TYPES.DELEGATION')}</option>
@@ -612,50 +641,56 @@ export default function EtablissementForm({ id }: { id?: string }) {
                   <option value="DEPOT">{t('ETABLISSEMENT.TYPES.DEPOT')}</option>
                   <option value="AUTRE">{t('ETABLISSEMENT.TYPES.AUTRE')}</option>
                 </select>
+                {typeLocalInvalid && touched.typeLocal && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
             </div>
             <div className="form-row">
               <div className="field">
-                <label>{t('ETABLISSEMENT.UTILISATION')}</label>
-                <select value={form.utilisation} onChange={e => updateField('utilisation', e.target.value)}>
+                <label>{t('ETABLISSEMENT.UTILISATION')} *</label>
+                <select value={form.utilisation} onChange={e => updateField('utilisation', e.target.value)} onBlur={() => markTouched('utilisation')}>
                   <option value="">{t('ETABLISSEMENT.FORM.SELECT_PLACEHOLDER')}</option>
                   <option value="utilisé">{t('ETABLISSEMENT.FORM.UTILISATION_UTILISE')}</option>
                   <option value="non utilisé">{t('ETABLISSEMENT.FORM.UTILISATION_NON_UTILISE')}</option>
                   <option value="partiellement utilisé">{t('ETABLISSEMENT.FORM.UTILISATION_PARTIEL')}</option>
                 </select>
+                {utilisationInvalid && touched.utilisation && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               <div className="field">
-                <label>{t('ETABLISSEMENT.DETAIL.LOYER')}</label>
-                <select value={form.loyer} onChange={e => updateField('loyer', e.target.value)}>
+                <label>{t('ETABLISSEMENT.DETAIL.LOYER')} *</label>
+                <select value={form.loyer} onChange={e => updateField('loyer', e.target.value)} onBlur={() => markTouched('loyer')}>
                   <option value="">{t('ETABLISSEMENT.FORM.SELECT_PLACEHOLDER')}</option>
                   <option value="true">{t('COMMON.YES')}</option>
                   <option value="false">{t('COMMON.NO')}</option>
                 </select>
+                {loyerInvalid && touched.loyer && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               {showLoyerFields && (
                 <div className="field">
-                  <label>{t('ETABLISSEMENT.FORM.QUI_PAIE_LOYER')}</label>
-                  <input type="text" value={form.paieLoyer} placeholder={t('ETABLISSEMENT.FORM.QUI_PAIE_LOYER')} onChange={e => updateField('paieLoyer', e.target.value)} />
+                  <label>{t('ETABLISSEMENT.FORM.QUI_PAIE_LOYER')} *</label>
+                  <input type="text" value={form.paieLoyer} placeholder={t('ETABLISSEMENT.FORM.QUI_PAIE_LOYER')} onChange={e => updateField('paieLoyer', e.target.value)} onBlur={() => markTouched('paieLoyer')} />
+                  {paieLoyerInvalid && touched.paieLoyer && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
               )}
             </div>
             {showLoyerFields && (
               <div className="form-row">
                 <div className="field">
-                  <label>{t('ETABLISSEMENT.FORM.MONTANT_LOYER_LABEL')}</label>
-                  <input type="number" value={form.montantLoyer} placeholder="0" onChange={e => updateField('montantLoyer', e.target.value)} />
+                  <label>{t('ETABLISSEMENT.FORM.MONTANT_LOYER_LABEL')} *</label>
+                  <input type="number" value={form.montantLoyer} placeholder="0" onChange={e => updateField('montantLoyer', e.target.value)} onBlur={() => markTouched('montantLoyer')} />
+                  {montantLoyerInvalid && touched.montantLoyer && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
               </div>
             )}
             <div className="form-row">
               <div className="field">
-                <label>{t('ETABLISSEMENT.FORM.ETAT_CONSTRUCTION_LABEL')}</label>
-                <select value={form.etatConstruction} onChange={e => updateField('etatConstruction', e.target.value)}>
+                <label>{t('ETABLISSEMENT.FORM.ETAT_CONSTRUCTION_LABEL')} *</label>
+                <select value={form.etatConstruction} onChange={e => updateField('etatConstruction', e.target.value)} onBlur={() => markTouched('etatConstruction')}>
                   <option value="">{t('ETABLISSEMENT.FORM.SELECT_PLACEHOLDER')}</option>
                   <option value="Bon">{t('ETABLISSEMENT.FORM.ETAT_BON')}</option>
                   <option value="Moyen">{t('ETABLISSEMENT.FORM.ETAT_MOYEN')}</option>
                   <option value="Mauvais">{t('ETABLISSEMENT.FORM.ETAT_MAUVAIS')}</option>
                 </select>
+                {etatConstructionInvalid && touched.etatConstruction && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
             </div>
           </div>
@@ -665,13 +700,14 @@ export default function EtablissementForm({ id }: { id?: string }) {
             <h3 className="section-title">{t('ETABLISSEMENT.DETAIL.SECTION_LOCALISATION')}</h3>
             <div className="form-row">
               <div className="field">
-                <label>{t('ETABLISSEMENT.DETAIL.REGION')}</label>
-                <select value={form.regionId} onChange={e => onRegionChange(e.target.value)}>
+                <label>{t('ETABLISSEMENT.DETAIL.REGION')} *</label>
+                <select value={form.regionId} onChange={e => onRegionChange(e.target.value)} onBlur={() => markTouched('regionId')}>
                   <option value="">{t('ETABLISSEMENT.FORM.SELECT_PLACEHOLDER')}</option>
                   {regions.map(r => (
                     <option key={r.id} value={r.id}>{r.nomFr}</option>
                   ))}
                 </select>
+                {regionInvalid && touched.regionId && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               <div className="field">
                 <label>{t('ETABLISSEMENT.PROVINCE')} *</label>
@@ -686,24 +722,26 @@ export default function EtablissementForm({ id }: { id?: string }) {
             </div>
             <div className="coords-row">
               <div className="field">
-                <label>{t('ETABLISSEMENT.FORM.LAT_LABEL')}</label>
+                <label>{t('ETABLISSEMENT.FORM.LAT_LABEL')} *</label>
                 <input
                   type="number"
                   value={form.latitude}
                   placeholder="ex: 33.589"
                   onChange={e => updateField('latitude', e.target.value)}
-                  onBlur={updateMarker}
+                  onBlur={() => { updateMarker(); markTouched('latitude'); }}
                 />
+                {latitudeInvalid && touched.latitude && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               <div className="field">
-                <label>{t('ETABLISSEMENT.FORM.LNG_LABEL')}</label>
+                <label>{t('ETABLISSEMENT.FORM.LNG_LABEL')} *</label>
                 <input
                   type="number"
                   value={form.longitude}
                   placeholder="ex: -7.603"
                   onChange={e => updateField('longitude', e.target.value)}
-                  onBlur={updateMarker}
+                  onBlur={() => { updateMarker(); markTouched('longitude'); }}
                 />
+                {longitudeInvalid && touched.longitude && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               <button type="button" className="btn btn-outline" onClick={locateMe}>
                 <Icon name="my_location" /> {t('ETABLISSEMENT.FORM.MY_LOCATION')}
