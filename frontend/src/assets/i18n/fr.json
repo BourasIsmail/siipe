@@ -371,7 +371,9 @@
         "TECHNICIEN_DEUXIEME_GRADE": "Technicien 2ème grade",
         "TECHNICIEN_TROISIEME_GRADE": "Technicien 3ème grade",
         "ADJOINT_ADMINISTRATIF_1ER_GRADE": "Adjoint admin 1er grade",
+        "ADJOINT_ADMINISTRATIF_2EME_GRADE": "Adjoint admin 2ème grade",
         "ADJOINT_TECHNIQUE_1ER_GRADE": "Adjoint technique 1er grade",
+        "ADJOINT_TECHNIQUE_2EME_GRADE": "Adjoint technique 2ème grade",
         "AGENTS_A_CONTRAT": "Agents à contrat"
       },
       "FONCTIONS": {
@@ -600,8 +602,10 @@
         "TECHNICIEN_TROISIEME_GRADE": "Technicien 3ème grade",
         "TECHNICIEN_QUATRIEME_GRADE": "Technicien 4ème grade",
         "ADJOINT_ADMINISTRATIF_1ER_GRADE": "Adjoint admin 1er grade",
+        "ADJOINT_ADMINISTRATIF_2EME_GRADE": "Adjoint admin 2ème grade",
         "ADJOINT_ADMINISTRATIF_GRADE_PRINCIPAL": "Adjoint admin grade principal",
         "ADJOINT_TECHNIQUE_1ER_GRADE": "Adjoint technique 1er grade",
+        "ADJOINT_TECHNIQUE_2EME_GRADE": "Adjoint technique 2ème grade",
         "ADJOINT_TECHNIQUE_GRADE_PRINCIPAL": "Adjoint technique grade principal",
         "ADJOINT_TECHNIQUE_HORS_CATEGORIE": "Adjoint technique hors catégorie",
         "ADJOINT_TECHNIQUE_2EME_CATEGORIE": "Adjoint technique 2ème catégorie",
