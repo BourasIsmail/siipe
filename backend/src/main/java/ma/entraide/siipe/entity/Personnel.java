@@ -91,6 +91,13 @@ public class Personnel extends BaseEntity {
     @JoinColumn(name = "etablissement_centre_id")
     private EtablissementCentre etablissementCentre;
 
+    // Direct province link, independent of etablissementCentre (which is
+    // optional) — lets scoping work for personnel not tied to a centre, and
+    // for old personnel it's backfilled from their établissement's province.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "province_id")
+    private Province province;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "programme_id")
     private Programme programme;

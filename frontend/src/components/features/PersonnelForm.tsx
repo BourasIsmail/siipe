@@ -10,6 +10,7 @@ import { Icon } from '@/components/Icon';
 import { GRADES, FONCTIONS, NIVEAUX_SCOLAIRES, DIPLOMES } from '@/lib/models/personnel.model';
 import type { Personnel } from '@/lib/models/personnel.model';
 import type { EtablissementCentre, Programme, Prestation } from '@/lib/models/etablissement.model';
+import type { Province } from '@/lib/models/geo.model';
 
 interface PersonnelFormState {
   nom: string;
@@ -34,6 +35,7 @@ interface PersonnelFormState {
   niveauScolaire: string;
   diplome: string;
   etablissementCentreId: string;
+  provinceId: string;
   programmeId: string;
   prestationId: string;
   roleDescription: string;
@@ -74,6 +76,7 @@ const EMPTY_FORM: PersonnelFormState = {
   niveauScolaire: '',
   diplome: '',
   etablissementCentreId: '',
+  provinceId: '',
   programmeId: '',
   prestationId: '',
   roleDescription: '',
@@ -120,6 +123,7 @@ function personnelToForm(p: Personnel): PersonnelFormState {
     niveauScolaire: p.niveauScolaire || '',
     diplome: p.diplome || '',
     etablissementCentreId: p.etablissementCentreId != null ? String(p.etablissementCentreId) : '',
+    provinceId: p.provinceId != null ? String(p.provinceId) : '',
     programmeId: p.programmeId != null ? String(p.programmeId) : '',
     prestationId: p.prestationId != null ? String(p.prestationId) : '',
     roleDescription: p.roleDescription || '',
@@ -148,6 +152,7 @@ export function PersonnelForm({ id }: { id?: string }) {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [etablissements, setEtablissements] = useState<EtablissementCentre[]>([]);
+  const [provinces, setProvinces] = useState<Province[]>([]);
   const [programmes, setProgrammes] = useState<Programme[]>([]);
   const [prestations, setPrestations] = useState<Prestation[]>([]);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -155,6 +160,7 @@ export function PersonnelForm({ id }: { id?: string }) {
 
   useEffect(() => {
     api.getEtablissements().then(setEtablissements).catch(() => {});
+    api.getProvinces().then(setProvinces).catch(() => {});
     api.getProgrammes().then(setProgrammes).catch(() => {});
 
     if (id) {
@@ -219,6 +225,7 @@ export function PersonnelForm({ id }: { id?: string }) {
       nombreEnfant: form.nombreEnfant !== '' ? Number(form.nombreEnfant) : null,
       salaire: form.salaire !== '' ? Number(form.salaire) : null,
       etablissementCentreId: form.etablissementCentreId !== '' ? Number(form.etablissementCentreId) : null,
+      provinceId: form.provinceId !== '' ? Number(form.provinceId) : null,
       programmeId: form.programmeId !== '' ? Number(form.programmeId) : null,
       prestationId: form.prestationId !== '' ? Number(form.prestationId) : null
     };
@@ -487,6 +494,18 @@ export function PersonnelForm({ id }: { id?: string }) {
           <div className="siipe-card mb-2">
             <h2 className="section-title">{t('PERSONNEL.FORM.SECTION_AFFECTATION')}</h2>
             <div className="form-row">
+              <div className="field">
+                <label>{t('PERSONNEL.FORM.PROVINCE')}</label>
+                <select
+                  value={form.provinceId}
+                  onChange={e => setField('provinceId', e.target.value)}
+                >
+                  <option value="">{t('PERSONNEL.FORM.SELECT_PLACEHOLDER')}</option>
+                  {provinces.map(p => (
+                    <option key={p.id} value={p.id}>{p.nomFr}</option>
+                  ))}
+                </select>
+              </div>
               <div className="field">
                 <label>{t('PERSONNEL.FORM.ETABLISSEMENT_CENTRE')}</label>
                 <select

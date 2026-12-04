@@ -6,7 +6,6 @@ import ma.entraide.siipe.dto.request.PersonnelRequest;
 import ma.entraide.siipe.dto.response.PersonnelResponse;
 import ma.entraide.siipe.entity.User;
 import ma.entraide.siipe.enums.Role;
-import ma.entraide.siipe.repository.EtablissementCentreRepository;
 import ma.entraide.siipe.service.PersonnelService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +24,6 @@ import java.util.List;
 public class PersonnelController {
 
     private final PersonnelService personnelService;
-    private final EtablissementCentreRepository etablissementCentreRepository;
 
     @GetMapping
     public ResponseEntity<List<PersonnelResponse>> getAll(@AuthenticationPrincipal User user) {
@@ -62,7 +60,7 @@ public class PersonnelController {
     @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<PersonnelResponse> create(@Valid @RequestBody PersonnelRequest request,
                                                      @AuthenticationPrincipal User user) {
-        checkWriteScope(user, request.getEtablissementCentreId());
+        checkWriteScope(user, request.getProvinceId());
         return ResponseEntity.status(HttpStatus.CREATED).body(personnelService.create(request));
     }
 
@@ -71,15 +69,15 @@ public class PersonnelController {
     public ResponseEntity<PersonnelResponse> update(@PathVariable Long id,
                                                     @Valid @RequestBody PersonnelRequest request,
                                                     @AuthenticationPrincipal User user) {
-        checkWriteScope(user, personnelService.getById(id).getEtablissementCentreId());
-        checkWriteScope(user, request.getEtablissementCentreId());
+        checkWriteScope(user, personnelService.getById(id).getProvinceId());
+        checkWriteScope(user, request.getProvinceId());
         return ResponseEntity.ok(personnelService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
-        checkWriteScope(user, personnelService.getById(id).getEtablissementCentreId());
+        checkWriteScope(user, personnelService.getById(id).getProvinceId());
         personnelService.delete(id);
         return ResponseEntity.noContent().build();
     }
@@ -89,7 +87,7 @@ public class PersonnelController {
     public ResponseEntity<PersonnelResponse> uploadPhoto(@PathVariable Long id,
                                                          @RequestParam("file") MultipartFile file,
                                                          @AuthenticationPrincipal User user) {
-        checkWriteScope(user, personnelService.getById(id).getEtablissementCentreId());
+        checkWriteScope(user, personnelService.getById(id).getProvinceId());
         return ResponseEntity.ok(personnelService.uploadPhoto(id, file));
     }
 
@@ -115,21 +113,13 @@ public class PersonnelController {
         }
     }
 
-    private void checkWriteScope(User user, Long etablissementCentreId) {
+    private void checkWriteScope(User user, Long provinceId) {
         if (user.getRole() == Role.ROLE_ADMIN) return;
         if (isProvinceScoped(user)) {
             Long userProvinceId = user.getProvince() != null ? user.getProvince().getId() : null;
-            Long targetProvinceId = resolveProvinceId(etablissementCentreId);
-            if (userProvinceId == null || targetProvinceId == null || !userProvinceId.equals(targetProvinceId)) {
+            if (userProvinceId == null || !userProvinceId.equals(provinceId)) {
                 throw new AccessDeniedException("Accès refusé : ce personnel n'appartient pas à votre province");
             }
         }
-    }
-
-    private Long resolveProvinceId(Long etablissementCentreId) {
-        if (etablissementCentreId == null) return null;
-        return etablissementCentreRepository.findById(etablissementCentreId)
-                .map(e -> e.getProvince() != null ? e.getProvince().getId() : null)
-                .orElse(null);
     }
 }

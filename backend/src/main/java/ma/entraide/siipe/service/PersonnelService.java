@@ -20,6 +20,7 @@ public class PersonnelService {
 
     private final PersonnelRepository personnelRepo;
     private final EtablissementCentreRepository etablissementRepo;
+    private final ProvinceRepository provinceRepo;
     private final ProgrammeRepository programmeRepo;
     private final PrestationRepository prestationRepo;
     private final FileStorageService fileStorageService;
@@ -144,6 +145,11 @@ public class PersonnelService {
                     .orElseThrow(() -> new ResourceNotFoundException("Établissement non trouvé"));
             p.setEtablissementCentre(e);
         }
+        if (req.getProvinceId() != null) {
+            Province province = provinceRepo.findById(req.getProvinceId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Province non trouvée"));
+            p.setProvince(province);
+        }
         if (req.getProgrammeId() != null) {
             Programme prog = programmeRepo.findById(req.getProgrammeId())
                     .orElseThrow(() -> new ResourceNotFoundException("Programme non trouvé"));
@@ -194,14 +200,10 @@ public class PersonnelService {
                 .programmeNom(p.getProgramme() != null ? p.getProgramme().getNomFr() : null)
                 .prestationId(p.getPrestation() != null ? p.getPrestation().getId() : null)
                 .prestationNom(p.getPrestation() != null ? p.getPrestation().getNomFr() : null)
-                .provinceId(p.getEtablissementCentre() != null && p.getEtablissementCentre().getProvince() != null
-                        ? p.getEtablissementCentre().getProvince().getId() : null)
-                .provinceNom(p.getEtablissementCentre() != null && p.getEtablissementCentre().getProvince() != null
-                        ? p.getEtablissementCentre().getProvince().getNomFr() : null)
-                .regionId(p.getEtablissementCentre() != null && p.getEtablissementCentre().getRegion() != null
-                        ? p.getEtablissementCentre().getRegion().getId() : null)
-                .regionNom(p.getEtablissementCentre() != null && p.getEtablissementCentre().getRegion() != null
-                        ? p.getEtablissementCentre().getRegion().getNomFr() : null)
+                .provinceId(p.getProvince() != null ? p.getProvince().getId() : null)
+                .provinceNom(p.getProvince() != null ? p.getProvince().getNomFr() : null)
+                .regionId(p.getProvince() != null ? p.getProvince().getRegion().getId() : null)
+                .regionNom(p.getProvince() != null ? p.getProvince().getRegion().getNomFr() : null)
                 .organisation(p.getOrganisation())
                 .activite(p.getActivite())
                 .specialisation(p.getSpecialisation())
