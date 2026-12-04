@@ -50,8 +50,6 @@ export default function EtablissementsMapPage() {
       if (cancelled || mapRef.current || !mapDivRef.current) return;
 
       const L = (await import('leaflet')).default;
-      await import('@maplibre/maplibre-gl-leaflet');
-      const { buildSatelliteLabelsStyle, ESRI_WORLD_IMAGERY_URL } = await import('@/lib/map/satelliteLabelsStyle');
 
       if (cancelled || !mapDivRef.current) return;
 
@@ -82,14 +80,9 @@ export default function EtablissementsMapPage() {
       const map = L.map(mapDivRef.current, { zoomControl: true }).setView([31.7917, -7.0926], 6);
       mapRef.current = map;
 
-      L.tileLayer(ESRI_WORLD_IMAGERY_URL, {
-        attribution: 'Imagery © Esri',
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '© Esri',
         maxZoom: 19
-      }).addTo(map);
-
-      (L as any).maplibreGL({
-        style: buildSatelliteLabelsStyle(),
-        interactive: false
       }).addTo(map);
 
       markersLayerRef.current = L.layerGroup().addTo(map);
@@ -105,11 +98,6 @@ export default function EtablissementsMapPage() {
             <div><img src="https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png" height="16" style="vertical-align:middle;margin-inline-end:6px"> ${t('ETABLISSEMENT.TYPES.DELEGATION')}</div>
             <div><img src="https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-orange.png" height="16" style="vertical-align:middle;margin-inline-end:6px"> ${t('ETABLISSEMENT.TYPES.COORDINATION')}</div>
             <div><img src="https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png" height="16" style="vertical-align:middle;margin-inline-end:6px"> ${t('ETABLISSEMENT.TYPES.AUTRE')}</div>
-            <hr style="margin:8px 0;border:none;border-top:1px solid #eee">
-            <div><span style="display:inline-block;width:16px;height:2px;background:#fff;margin-inline-end:6px;vertical-align:middle"></span> ${t('ETABLISSEMENT.MAP.LEGEND_BORDER')}</div>
-            <div><span style="display:inline-block;width:16px;height:2px;background:repeating-linear-gradient(90deg,#ffd54f 0 3px,transparent 3px 5px);margin-inline-end:6px;vertical-align:middle"></span> ${t('ETABLISSEMENT.MAP.LEGEND_REGION')}</div>
-            <div><span style="display:inline-block;width:16px;height:2px;background:repeating-linear-gradient(90deg,#f5f5f5 0 1px,transparent 1px 3px);margin-inline-end:6px;vertical-align:middle"></span> ${t('ETABLISSEMENT.MAP.LEGEND_PROVINCE')}</div>
-            <div><span style="display:inline-block;width:16px;height:3px;background:#ffb300;margin-inline-end:6px;vertical-align:middle"></span> ${t('ETABLISSEMENT.MAP.LEGEND_ROAD')}</div>
           </div>
         `;
         return div;
