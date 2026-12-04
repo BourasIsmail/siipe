@@ -47,7 +47,7 @@ public class SubventionController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<SubventionResponse> create(@Valid @RequestBody SubventionRequest request,
                                                        @AuthenticationPrincipal User user) {
         checkWriteScope(user, request.getEtablissementId());
@@ -55,7 +55,7 @@ public class SubventionController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<SubventionResponse> update(@PathVariable Long id,
                                                      @Valid @RequestBody SubventionRequest request,
                                                      @AuthenticationPrincipal User user) {
@@ -66,7 +66,7 @@ public class SubventionController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
         SubventionResponse existing = subventionService.getById(id);
         checkScope(user, existing.getProvinceId(), existing.getRegionId());
@@ -75,7 +75,7 @@ public class SubventionController {
     }
 
     @PostMapping("/{id}/convention")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<SubventionResponse> uploadConvention(@PathVariable Long id,
                                                                @RequestParam("file") MultipartFile file,
                                                                @AuthenticationPrincipal User user) {
@@ -114,12 +114,6 @@ public class SubventionController {
             if (userProvinceId == null || targetProvinceId == null || !userProvinceId.equals(targetProvinceId)) {
                 throw new AccessDeniedException("Accès refusé : cette subvention n'appartient pas à votre province");
             }
-        } else if (user.getRole() == Role.ROLE_COORDINATION) {
-            Long userRegionId = user.getRegion() != null ? user.getRegion().getId() : null;
-            Long targetRegionId = resolveRegionId(etablissementId);
-            if (userRegionId == null || targetRegionId == null || !userRegionId.equals(targetRegionId)) {
-                throw new AccessDeniedException("Accès refusé : cette subvention n'appartient pas à votre région");
-            }
         }
     }
 
@@ -127,13 +121,6 @@ public class SubventionController {
         if (etablissementId == null) return null;
         return etablissementCentreRepository.findById(etablissementId)
                 .map(e -> e.getProvince() != null ? e.getProvince().getId() : null)
-                .orElse(null);
-    }
-
-    private Long resolveRegionId(Long etablissementId) {
-        if (etablissementId == null) return null;
-        return etablissementCentreRepository.findById(etablissementId)
-                .map(e -> e.getRegion() != null ? e.getRegion().getId() : null)
                 .orElse(null);
     }
 }

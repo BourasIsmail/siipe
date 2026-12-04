@@ -45,7 +45,7 @@ public class PartenaireController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<PartenaireResponse> create(@Valid @RequestBody PartenaireRequest request,
                                                       @AuthenticationPrincipal User user) {
         checkScope(user, request.getProvinceId(), request.getRegionId());
@@ -53,7 +53,7 @@ public class PartenaireController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<PartenaireResponse> update(@PathVariable Long id,
                                                      @Valid @RequestBody PartenaireRequest request,
                                                      @AuthenticationPrincipal User user) {
@@ -64,7 +64,7 @@ public class PartenaireController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
         PartenaireResponse existing = partenaireService.getById(id);
         checkScope(user, existing.getProvinceId(), existing.getRegionId());
@@ -73,7 +73,7 @@ public class PartenaireController {
     }
 
     @PostMapping("/{id}/logo")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<PartenaireResponse> uploadLogo(@PathVariable Long id,
                                                          @RequestParam("file") MultipartFile file,
                                                          @AuthenticationPrincipal User user) {

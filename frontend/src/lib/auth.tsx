@@ -94,27 +94,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isAdmin = useCallback(() => hasRole('ROLE_ADMIN'), [hasRole]);
   const isDelegue = useCallback(() => hasRole('ROLE_DELEGUE'), [hasRole]);
   const isAssistanteSociale = useCallback(() => hasRole('ROLE_ASSISTANTE_SOCIALE'), [hasRole]);
-  // DELEGUE (province), CHEF_SERVICE/CHEF_DIVISION (province) and
-  // COORDINATION (région) have full CRUD on every geographically-scoped
-  // resource — établissements, partenaires, subventions, personnel,
-  // formations, bénéficiaires. DIRECTEUR_CENTRALE only has bénéficiaires,
-  // scoped to their own établissement.
+  // DELEGUE (province) and CHEF_SERVICE/CHEF_DIVISION (province) have full
+  // CRUD on every geographically-scoped resource — établissements,
+  // partenaires, subventions, personnel, formations, bénéficiaires.
+  // DIRECTEUR_CENTRALE only has bénéficiaires, scoped to their own
+  // établissement. COORDINATION is read-only everywhere, including on
+  // bénéficiaires.
   const canDelete = useCallback(() => hasAnyRole([
-    'ROLE_ADMIN', 'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION', 'ROLE_COORDINATION'
+    'ROLE_ADMIN', 'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION'
   ]), [hasAnyRole]);
   const canManagePersonnel = useCallback(() => hasAnyRole([
-    'ROLE_ADMIN', 'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION', 'ROLE_COORDINATION'
+    'ROLE_ADMIN', 'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION'
   ]), [hasAnyRole]);
   const canEditPersonnel = useCallback(() => hasAnyRole([
-    'ROLE_ADMIN', 'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION', 'ROLE_COORDINATION'
+    'ROLE_ADMIN', 'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION'
   ]), [hasAnyRole]);
   const canManageBeneficiaires = useCallback(() => hasAnyRole([
     'ROLE_ADMIN', 'ROLE_ASSISTANTE_SOCIALE', 'ROLE_DIRECTEUR_CENTRALE',
-    'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION', 'ROLE_COORDINATION'
+    'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION'
   ]), [hasAnyRole]);
   const canDeleteBeneficiaire = useCallback(() => hasAnyRole([
     'ROLE_ADMIN', 'ROLE_ASSISTANTE_SOCIALE', 'ROLE_DIRECTEUR_CENTRALE',
-    'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION', 'ROLE_COORDINATION'
+    'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION'
   ]), [hasAnyRole]);
 
   const isAuthenticated = !!user && (() => {

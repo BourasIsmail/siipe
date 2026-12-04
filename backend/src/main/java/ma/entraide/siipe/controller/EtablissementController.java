@@ -52,7 +52,7 @@ public class EtablissementController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<EtablissementResponse> create(@Valid @RequestBody EtablissementRequest request,
                                                          @AuthenticationPrincipal User user) {
         checkScope(user, request.getProvinceId(), request.getRegionId());
@@ -60,7 +60,7 @@ public class EtablissementController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<EtablissementResponse> update(@PathVariable Long id,
                                                         @Valid @RequestBody EtablissementRequest request,
                                                         @AuthenticationPrincipal User user) {
@@ -71,7 +71,7 @@ public class EtablissementController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
         EtablissementResponse existing = etablissementService.getById(id);
         checkScope(user, existing.getProvinceId(), existing.getRegionId());
@@ -80,7 +80,7 @@ public class EtablissementController {
     }
 
     @PostMapping("/{id}/files/{fileType}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<EtablissementResponse> uploadFile(@PathVariable Long id,
                                                             @PathVariable String fileType,
                                                             @RequestParam("file") MultipartFile file,

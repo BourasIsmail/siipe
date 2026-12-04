@@ -54,7 +54,12 @@ public class PersonnelController {
         return ResponseEntity.ok(personnelService.getByEtablissement(etablissementId));
     }
 
+    // ROLE_COORDINATION is read-only on personnel (as everywhere else) —
+    // the class-level @PreAuthorize above only covers the GET methods that
+    // don't declare their own, so every write method here needs its own
+    // explicit, narrower list.
     @PostMapping
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<PersonnelResponse> create(@Valid @RequestBody PersonnelRequest request,
                                                      @AuthenticationPrincipal User user) {
         checkWriteScope(user, request.getEtablissementCentreId());
@@ -62,6 +67,7 @@ public class PersonnelController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<PersonnelResponse> update(@PathVariable Long id,
                                                     @Valid @RequestBody PersonnelRequest request,
                                                     @AuthenticationPrincipal User user) {
@@ -71,6 +77,7 @@ public class PersonnelController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
         checkWriteScope(user, personnelService.getById(id).getEtablissementCentreId());
         personnelService.delete(id);
@@ -78,6 +85,7 @@ public class PersonnelController {
     }
 
     @PostMapping("/{id}/photo")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<PersonnelResponse> uploadPhoto(@PathVariable Long id,
                                                          @RequestParam("file") MultipartFile file,
                                                          @AuthenticationPrincipal User user) {
@@ -115,12 +123,6 @@ public class PersonnelController {
             if (userProvinceId == null || targetProvinceId == null || !userProvinceId.equals(targetProvinceId)) {
                 throw new AccessDeniedException("Accès refusé : ce personnel n'appartient pas à votre province");
             }
-        } else if (user.getRole() == Role.ROLE_COORDINATION) {
-            Long userRegionId = user.getRegion() != null ? user.getRegion().getId() : null;
-            Long targetRegionId = resolveRegionId(etablissementCentreId);
-            if (userRegionId == null || targetRegionId == null || !userRegionId.equals(targetRegionId)) {
-                throw new AccessDeniedException("Accès refusé : ce personnel n'appartient pas à votre région");
-            }
         }
     }
 
@@ -128,13 +130,6 @@ public class PersonnelController {
         if (etablissementCentreId == null) return null;
         return etablissementCentreRepository.findById(etablissementCentreId)
                 .map(e -> e.getProvince() != null ? e.getProvince().getId() : null)
-                .orElse(null);
-    }
-
-    private Long resolveRegionId(Long etablissementCentreId) {
-        if (etablissementCentreId == null) return null;
-        return etablissementCentreRepository.findById(etablissementCentreId)
-                .map(e -> e.getRegion() != null ? e.getRegion().getId() : null)
                 .orElse(null);
     }
 }
