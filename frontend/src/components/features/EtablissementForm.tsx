@@ -444,7 +444,6 @@ export default function EtablissementForm({ id }: { id?: string }) {
 
   const nomFrInvalid = !form.nomFr;
   const nomArInvalid = !form.nomAr;
-  const codeInvalid = !form.code;
   const adresseInvalid = !form.adresse;
   const personneResponsableInvalid = !form.personneResponsableCentre;
   const milieuInvalid = !form.milieu;
@@ -461,7 +460,7 @@ export default function EtablissementForm({ id }: { id?: string }) {
   const longitudeInvalid = !form.longitude;
   const programmesInvalid = selectedProgrammeIds.length === 0;
 
-  const formInvalid = nomFrInvalid || nomArInvalid || codeInvalid
+  const formInvalid = nomFrInvalid || nomArInvalid
     || adresseInvalid || personneResponsableInvalid || milieuInvalid || typeLocalInvalid
     || utilisationInvalid || loyerInvalid || paieLoyerInvalid || montantLoyerInvalid
     || etatConstructionInvalid || regionInvalid || provinceInvalid || latitudeInvalid || longitudeInvalid
@@ -583,15 +582,13 @@ export default function EtablissementForm({ id }: { id?: string }) {
                 {nomArInvalid && touched.nomAr && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
               <div className="field">
-                <label>{t('ETABLISSEMENT.CODE')} *</label>
+                <label>{t('ETABLISSEMENT.CODE')}</label>
                 <input
                   type="text"
                   value={form.code}
                   placeholder={t('ETABLISSEMENT.CODE')}
                   onChange={e => updateField('code', e.target.value)}
-                  onBlur={() => markTouched('code')}
                 />
-                {codeInvalid && touched.code && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
               </div>
             </div>
             <div className="form-row">
