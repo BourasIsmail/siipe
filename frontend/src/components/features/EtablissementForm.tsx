@@ -959,7 +959,7 @@ export default function EtablissementForm({ id }: { id?: string }) {
                         onChange={() => toggleProgramme(p.id, p)}
                         style={{ accentColor: 'var(--color-primary)', width: 16, height: 16 }}
                       />
-                      {p.nomFr}
+                      {p.description || p.nomFr}
                     </label>
                   ))}
                 </div>
@@ -970,7 +970,7 @@ export default function EtablissementForm({ id }: { id?: string }) {
               <div key={prog.id} className="programme-prestations">
                 <div className="prog-label">
                   <Icon name="category" />
-                  {prog.nomFr} — {t('ETABLISSEMENT.FORM.PRESTATIONS_SUFFIX')}
+                  {prog.description || prog.nomFr} — {t('ETABLISSEMENT.FORM.PRESTATIONS_SUFFIX')}
                 </div>
                 <div className="prestations-grid">
                   {getPrestationsForProgramme(prog.id).map(pr => (
@@ -981,7 +981,7 @@ export default function EtablissementForm({ id }: { id?: string }) {
                         onChange={() => togglePrestation(pr.id)}
                         style={{ accentColor: 'var(--color-primary)', width: 16, height: 16 }}
                       />
-                      {pr.nomFr}
+                      {pr.description || pr.nomFr}
                     </label>
                   ))}
                   {getPrestationsForProgramme(prog.id).length === 0 && (
