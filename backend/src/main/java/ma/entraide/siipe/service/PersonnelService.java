@@ -51,7 +51,7 @@ public class PersonnelService {
 
     @Transactional
     public PersonnelResponse create(PersonnelRequest request) {
-        if (personnelRepo.existsByMatricule(request.getMatricule())) {
+        if (request.getMatricule() != null && personnelRepo.existsByMatricule(request.getMatricule())) {
             throw new BadRequestException("Un personnel avec ce matricule existe déjà");
         }
         Personnel p = new Personnel();
@@ -62,7 +62,7 @@ public class PersonnelService {
     @Transactional
     public PersonnelResponse update(Long id, PersonnelRequest request) {
         Personnel p = findById(id);
-        if (!p.getMatricule().equals(request.getMatricule()) &&
+        if (request.getMatricule() != null && !request.getMatricule().equals(p.getMatricule()) &&
                 personnelRepo.existsByMatricule(request.getMatricule())) {
             throw new BadRequestException("Un personnel avec ce matricule existe déjà");
         }
