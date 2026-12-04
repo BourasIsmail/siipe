@@ -371,7 +371,9 @@
         "TECHNICIEN_DEUXIEME_GRADE": "تقني من الدرجة الثانية",
         "TECHNICIEN_TROISIEME_GRADE": "تقني من الدرجة الثالثة",
         "ADJOINT_ADMINISTRATIF_1ER_GRADE": "ملحق إداري من الدرجة الأولى",
+        "ADJOINT_ADMINISTRATIF_2EME_GRADE": "ملحق إداري من الدرجة الثانية",
         "ADJOINT_TECHNIQUE_1ER_GRADE": "ملحق تقني من الدرجة الأولى",
+        "ADJOINT_TECHNIQUE_2EME_GRADE": "ملحق تقني من الدرجة الثانية",
         "AGENTS_A_CONTRAT": "أعوان بعقدة"
       },
       "FONCTIONS": {
@@ -600,8 +602,10 @@
         "TECHNICIEN_TROISIEME_GRADE": "تقني من الدرجة الثالثة",
         "TECHNICIEN_QUATRIEME_GRADE": "تقني من الدرجة الرابعة",
         "ADJOINT_ADMINISTRATIF_1ER_GRADE": "ملحق إداري من الدرجة الأولى",
+        "ADJOINT_ADMINISTRATIF_2EME_GRADE": "ملحق إداري من الدرجة الثانية",
         "ADJOINT_ADMINISTRATIF_GRADE_PRINCIPAL": "ملحق إداري من الدرجة الرئيسية",
         "ADJOINT_TECHNIQUE_1ER_GRADE": "ملحق تقني من الدرجة الأولى",
+        "ADJOINT_TECHNIQUE_2EME_GRADE": "ملحق تقني من الدرجة الثانية",
         "ADJOINT_TECHNIQUE_GRADE_PRINCIPAL": "ملحق تقني من الدرجة الرئيسية",
         "ADJOINT_TECHNIQUE_HORS_CATEGORIE": "ملحق تقني خارج الفئة",
         "ADJOINT_TECHNIQUE_2EME_CATEGORIE": "ملحق تقني من الفئة الثانية",
