@@ -847,6 +847,7 @@
       "PRESTATIONS_SUFFIX": "Prestations",
       "NO_PRESTATIONS": "Aucune prestation pour ce programme",
       "SELECT_PROGRAMME_HINT": "Sélectionnez un programme pour voir ses prestations",
+      "PROGRAMME_REQUIRED": "Sélectionnez au moins un programme",
       "CREATE": "Créer",
       "CREATED": "Établissement créé",
       "UPDATED": "Établissement modifié"

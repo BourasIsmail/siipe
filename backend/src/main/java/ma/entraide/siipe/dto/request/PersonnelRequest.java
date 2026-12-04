@@ -1,7 +1,6 @@
 package ma.entraide.siipe.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import ma.entraide.siipe.enums.*;
 
@@ -13,7 +12,7 @@ public class PersonnelRequest {
     @NotBlank private String prenom;
     private String cin;
     private Sexe sexe;
-    @NotBlank private String matricule;
+    private String matricule;
     private String numCouvertureSociale;
     private String email;
     private String telephone;
@@ -31,7 +30,7 @@ public class PersonnelRequest {
     private Fonction fonction;
     private PosteOccupe posteOccupe;
     private String roleDescription;
-    @NotNull private Long etablissementCentreId;
+    private Long etablissementCentreId;
     private Long programmeId;
     private Long prestationId;
 
