@@ -27,7 +27,7 @@ public class Personnel extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private Sexe sexe;
 
-    @Column(nullable = false, unique = true)
+    @Column(unique = true)
     private String matricule;
 
     @Column

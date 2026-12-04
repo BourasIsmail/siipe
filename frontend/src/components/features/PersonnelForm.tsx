@@ -198,9 +198,12 @@ export function PersonnelForm({ id }: { id?: string }) {
 
   const nomInvalid = !form.nom.trim();
   const prenomInvalid = !form.prenom.trim();
-  const matriculeInvalid = !form.matricule.trim();
-  const etabInvalid = !form.etablissementCentreId;
-  const formInvalid = nomInvalid || prenomInvalid || matriculeInvalid || etabInvalid;
+  const dateNaissanceInvalid = !form.dateNaissance;
+  const cinInvalid = !form.cin.trim();
+  const sexeInvalid = !form.sexe;
+  const lieuNaissanceInvalid = !form.lieuNaissance.trim();
+  const emailInvalid = !form.email.trim();
+  const formInvalid = nomInvalid || prenomInvalid || dateNaissanceInvalid || cinInvalid || sexeInvalid || lieuNaissanceInvalid || emailInvalid;
 
   const showErr = (field: string, invalid: boolean) => (touched[field] || submitted) && invalid;
 
@@ -212,6 +215,7 @@ export function PersonnelForm({ id }: { id?: string }) {
 
     const data: any = {
       ...form,
+      matricule: form.matricule.trim() !== '' ? form.matricule.trim() : null,
       nombreEnfant: form.nombreEnfant !== '' ? Number(form.nombreEnfant) : null,
       salaire: form.salaire !== '' ? Number(form.salaire) : null,
       etablissementCentreId: form.etablissementCentreId !== '' ? Number(form.etablissementCentreId) : null,
@@ -278,31 +282,47 @@ export function PersonnelForm({ id }: { id?: string }) {
                 {showErr('prenom', prenomInvalid) && <span className="err">{t('PERSONNEL.FORM.REQUIRED_FIELD')}</span>}
               </div>
               <div className="field">
-                <label>{t('PERSONNEL.FORM.CIN')}</label>
-                <input type="text" value={form.cin} onChange={e => setField('cin', e.target.value)} placeholder="AA000000" />
+                <label>{t('PERSONNEL.FORM.CIN')} *</label>
+                <input
+                  type="text"
+                  value={form.cin}
+                  onChange={e => setField('cin', e.target.value)}
+                  onBlur={() => markTouched('cin')}
+                  placeholder="AA000000"
+                />
+                {showErr('cin', cinInvalid) && <span className="err">{t('PERSONNEL.FORM.REQUIRED_FIELD')}</span>}
               </div>
               <div className="field">
-                <label>{t('PERSONNEL.FORM.SEXE')}</label>
-                <select value={form.sexe} onChange={e => setField('sexe', e.target.value)}>
+                <label>{t('PERSONNEL.FORM.SEXE')} *</label>
+                <select value={form.sexe} onChange={e => setField('sexe', e.target.value)} onBlur={() => markTouched('sexe')}>
                   <option value="">{t('PERSONNEL.FORM.SELECT_PLACEHOLDER')}</option>
                   <option value="MASCULIN">{t('PERSONNEL.FORM.SEXES.MASCULIN')}</option>
                   <option value="FEMININ">{t('PERSONNEL.FORM.SEXES.FEMININ')}</option>
                 </select>
+                {showErr('sexe', sexeInvalid) && <span className="err">{t('PERSONNEL.FORM.REQUIRED_FIELD')}</span>}
               </div>
             </div>
             <div className="form-row">
               <div className="field">
-                <label>{t('PERSONNEL.FORM.DATE_NAISSANCE')}</label>
-                <input type="date" value={form.dateNaissance} onChange={e => setField('dateNaissance', e.target.value)} />
+                <label>{t('PERSONNEL.FORM.DATE_NAISSANCE')} *</label>
+                <input
+                  type="date"
+                  value={form.dateNaissance}
+                  onChange={e => setField('dateNaissance', e.target.value)}
+                  onBlur={() => markTouched('dateNaissance')}
+                />
+                {showErr('dateNaissance', dateNaissanceInvalid) && <span className="err">{t('PERSONNEL.FORM.REQUIRED_FIELD')}</span>}
               </div>
               <div className="field">
-                <label>{t('PERSONNEL.FORM.LIEU_NAISSANCE')}</label>
+                <label>{t('PERSONNEL.FORM.LIEU_NAISSANCE')} *</label>
                 <input
                   type="text"
                   value={form.lieuNaissance}
                   onChange={e => setField('lieuNaissance', e.target.value)}
+                  onBlur={() => markTouched('lieuNaissance')}
                   placeholder={t('PERSONNEL.FORM.VILLE_PLACEHOLDER')}
                 />
+                {showErr('lieuNaissance', lieuNaissanceInvalid) && <span className="err">{t('PERSONNEL.FORM.REQUIRED_FIELD')}</span>}
               </div>
               <div className="field">
                 <label>{t('PERSONNEL.FORM.SITUATION_FAMILLE')}</label>
@@ -321,8 +341,15 @@ export function PersonnelForm({ id }: { id?: string }) {
             </div>
             <div className="form-row">
               <div className="field">
-                <label>{t('PERSONNEL.FORM.EMAIL')}</label>
-                <input type="email" value={form.email} onChange={e => setField('email', e.target.value)} placeholder="email@entraide.ma" />
+                <label>{t('PERSONNEL.FORM.EMAIL')} *</label>
+                <input
+                  type="email"
+                  value={form.email}
+                  onChange={e => setField('email', e.target.value)}
+                  onBlur={() => markTouched('email')}
+                  placeholder="email@entraide.ma"
+                />
+                {showErr('email', emailInvalid) && <span className="err">{t('PERSONNEL.FORM.REQUIRED_FIELD')}</span>}
               </div>
               <div className="field">
                 <label>{t('PERSONNEL.FORM.TELEPHONE')}</label>
@@ -336,15 +363,13 @@ export function PersonnelForm({ id }: { id?: string }) {
             <h2 className="section-title">{t('PERSONNEL.FORM.SECTION_INFOS_PRO')}</h2>
             <div className="form-row">
               <div className="field">
-                <label>{t('PERSONNEL.MATRICULE')} *</label>
+                <label>{t('PERSONNEL.MATRICULE')}</label>
                 <input
                   type="text"
                   value={form.matricule}
                   onChange={e => setField('matricule', e.target.value)}
-                  onBlur={() => markTouched('matricule')}
                   placeholder="P0000"
                 />
-                {showErr('matricule', matriculeInvalid) && <span className="err">{t('PERSONNEL.FORM.REQUIRED_FIELD')}</span>}
               </div>
               <div className="field">
                 <label>{t('PERSONNEL.FORM.NUM_COUVERTURE_SOCIALE')}</label>
@@ -453,18 +478,16 @@ export function PersonnelForm({ id }: { id?: string }) {
             <h2 className="section-title">{t('PERSONNEL.FORM.SECTION_AFFECTATION')}</h2>
             <div className="form-row">
               <div className="field">
-                <label>{t('PERSONNEL.FORM.ETABLISSEMENT_CENTRE')} *</label>
+                <label>{t('PERSONNEL.FORM.ETABLISSEMENT_CENTRE')}</label>
                 <select
                   value={form.etablissementCentreId}
                   onChange={e => setField('etablissementCentreId', e.target.value)}
-                  onBlur={() => markTouched('etablissementCentreId')}
                 >
                   <option value="">{t('PERSONNEL.FORM.SELECT_PLACEHOLDER')}</option>
                   {etablissements.map(e => (
                     <option key={e.id} value={e.id}>{e.nomFr}</option>
                   ))}
                 </select>
-                {showErr('etablissementCentreId', etabInvalid) && <span className="err">{t('PERSONNEL.FORM.REQUIRED_FIELD')}</span>}
               </div>
               <div className="field">
                 <label>{t('PERSONNEL.FORM.PROGRAMME')}</label>

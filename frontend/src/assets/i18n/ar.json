@@ -847,6 +847,7 @@
       "PRESTATIONS_SUFFIX": "الخدمات",
       "NO_PRESTATIONS": "لا توجد خدمات لهذا البرنامج",
       "SELECT_PROGRAMME_HINT": "اختر برنامجا لعرض خدماته",
+      "PROGRAMME_REQUIRED": "اختر برنامجا واحدا على الأقل",
       "CREATE": "إنشاء",
       "CREATED": "تم إنشاء المؤسسة",
       "UPDATED": "تم تعديل المؤسسة"

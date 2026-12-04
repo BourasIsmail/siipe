@@ -445,8 +445,6 @@ export default function EtablissementForm({ id }: { id?: string }) {
   const nomFrInvalid = !form.nomFr;
   const nomArInvalid = !form.nomAr;
   const codeInvalid = !form.code;
-  const telephoneInvalid = !form.telephone;
-  const faxInvalid = !form.fax;
   const adresseInvalid = !form.adresse;
   const personneResponsableInvalid = !form.personneResponsableCentre;
   const milieuInvalid = !form.milieu;
@@ -461,11 +459,13 @@ export default function EtablissementForm({ id }: { id?: string }) {
   const provinceInvalid = !form.provinceId;
   const latitudeInvalid = !form.latitude;
   const longitudeInvalid = !form.longitude;
+  const programmesInvalid = selectedProgrammeIds.length === 0;
 
-  const formInvalid = nomFrInvalid || nomArInvalid || codeInvalid || telephoneInvalid || faxInvalid
+  const formInvalid = nomFrInvalid || nomArInvalid || codeInvalid
     || adresseInvalid || personneResponsableInvalid || milieuInvalid || typeLocalInvalid
     || utilisationInvalid || loyerInvalid || paieLoyerInvalid || montantLoyerInvalid
-    || etatConstructionInvalid || regionInvalid || provinceInvalid || latitudeInvalid || longitudeInvalid;
+    || etatConstructionInvalid || regionInvalid || provinceInvalid || latitudeInvalid || longitudeInvalid
+    || programmesInvalid;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -596,14 +596,12 @@ export default function EtablissementForm({ id }: { id?: string }) {
             </div>
             <div className="form-row">
               <div className="field">
-                <label>{t('ETABLISSEMENT.TELEPHONE')} *</label>
-                <input type="text" value={form.telephone} placeholder="0600000000" onChange={e => updateField('telephone', e.target.value)} onBlur={() => markTouched('telephone')} />
-                {telephoneInvalid && touched.telephone && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
+                <label>{t('ETABLISSEMENT.TELEPHONE')}</label>
+                <input type="text" value={form.telephone} placeholder="0600000000" onChange={e => updateField('telephone', e.target.value)} />
               </div>
               <div className="field">
-                <label>{t('ETABLISSEMENT.FAX')} *</label>
-                <input type="text" value={form.fax} placeholder={t('ETABLISSEMENT.FAX')} onChange={e => updateField('fax', e.target.value)} onBlur={() => markTouched('fax')} />
-                {faxInvalid && touched.fax && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
+                <label>{t('ETABLISSEMENT.FAX')}</label>
+                <input type="text" value={form.fax} placeholder={t('ETABLISSEMENT.FAX')} onChange={e => updateField('fax', e.target.value)} />
               </div>
               <div className="field">
                 <label>{t('ETABLISSEMENT.ADRESSE')} *</label>
@@ -949,7 +947,7 @@ export default function EtablissementForm({ id }: { id?: string }) {
             <h3 className="section-title">{t('ETABLISSEMENT.FORM.SECTION_PROGRAMMES')}</h3>
             <div className="form-row">
               <div className="field">
-                <label>{t('MENU.PROGRAMMES')}</label>
+                <label>{t('MENU.PROGRAMMES')} *</label>
                 <div className="programmes-list">
                   {programmes.map(p => (
                     <label key={p.id} className="checkbox-label">
@@ -963,6 +961,7 @@ export default function EtablissementForm({ id }: { id?: string }) {
                     </label>
                   ))}
                 </div>
+                {programmesInvalid && <span className="err">{t('ETABLISSEMENT.FORM.PROGRAMME_REQUIRED')}</span>}
               </div>
             </div>
 
