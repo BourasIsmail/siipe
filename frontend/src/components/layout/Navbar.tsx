@@ -41,7 +41,7 @@ export function Navbar() {
 
   const canCreateBeneficiaire = canManageBeneficiaires();
   const canSeeEntites = hasAnyRole(['ROLE_ADMIN', 'ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION', 'ROLE_COORDINATION']);
-  const canSeePersonnel = canManagePersonnel();
+  const canSeePersonnel = canManagePersonnel() || hasAnyRole(['ROLE_COORDINATION']);
 
   const navGroups: NavGroup[] = [
     { key: 'dashboard', label: t('NAV.DASHBOARD'), href: '/dashboard' },

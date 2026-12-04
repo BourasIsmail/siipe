@@ -52,7 +52,12 @@ public class FormationContinueController {
         return ResponseEntity.ok(formationService.getByEtablissement(etablissementId));
     }
 
+    // ROLE_COORDINATION is read-only on formations (as everywhere else) —
+    // the class-level @PreAuthorize above only covers the GET methods that
+    // don't declare their own, so every write method here needs its own
+    // explicit, narrower list.
     @PostMapping
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<FormationContinueResponse> create(@Valid @RequestBody FormationContinueRequest request,
                                                              @AuthenticationPrincipal User user) {
         checkWriteScope(user, request.getEtablissementCentreId());
@@ -60,6 +65,7 @@ public class FormationContinueController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<FormationContinueResponse> update(@PathVariable Long id,
                                                             @Valid @RequestBody FormationContinueRequest request,
                                                             @AuthenticationPrincipal User user) {
@@ -70,7 +76,7 @@ public class FormationContinueController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION','ROLE_COORDINATION')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
         FormationContinueResponse existing = formationService.getById(id);
         checkScope(user, existing.getProvinceId(), existing.getRegionId());
@@ -79,6 +85,7 @@ public class FormationContinueController {
     }
 
     @PostMapping("/{id}/attestation")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_DELEGUE','ROLE_CHEF_SERVICE','ROLE_CHEF_DIVISION')")
     public ResponseEntity<FormationContinueResponse> uploadAttestation(@PathVariable Long id,
                                                                        @RequestParam("file") MultipartFile file,
                                                                        @AuthenticationPrincipal User user) {
@@ -117,12 +124,6 @@ public class FormationContinueController {
             if (userProvinceId == null || targetProvinceId == null || !userProvinceId.equals(targetProvinceId)) {
                 throw new AccessDeniedException("Accès refusé : cette formation n'appartient pas à votre province");
             }
-        } else if (user.getRole() == Role.ROLE_COORDINATION) {
-            Long userRegionId = user.getRegion() != null ? user.getRegion().getId() : null;
-            Long targetRegionId = resolveRegionId(etablissementCentreId);
-            if (userRegionId == null || targetRegionId == null || !userRegionId.equals(targetRegionId)) {
-                throw new AccessDeniedException("Accès refusé : cette formation n'appartient pas à votre région");
-            }
         }
     }
 
@@ -130,13 +131,6 @@ public class FormationContinueController {
         if (etablissementCentreId == null) return null;
         return etablissementCentreRepository.findById(etablissementCentreId)
                 .map(e -> e.getProvince() != null ? e.getProvince().getId() : null)
-                .orElse(null);
-    }
-
-    private Long resolveRegionId(Long etablissementCentreId) {
-        if (etablissementCentreId == null) return null;
-        return etablissementCentreRepository.findById(etablissementCentreId)
-                .map(e -> e.getRegion() != null ? e.getRegion().getId() : null)
                 .orElse(null);
     }
 }
