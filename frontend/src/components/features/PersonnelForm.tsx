@@ -209,7 +209,8 @@ export function PersonnelForm({ id }: { id?: string }) {
   const sexeInvalid = !form.sexe;
   const lieuNaissanceInvalid = !form.lieuNaissance.trim();
   const emailInvalid = !form.email.trim();
-  const formInvalid = nomInvalid || prenomInvalid || dateNaissanceInvalid || cinInvalid || sexeInvalid || lieuNaissanceInvalid || emailInvalid;
+  const provinceInvalid = !form.provinceId;
+  const formInvalid = nomInvalid || prenomInvalid || dateNaissanceInvalid || cinInvalid || sexeInvalid || lieuNaissanceInvalid || emailInvalid || provinceInvalid;
 
   const showErr = (field: string, invalid: boolean) => (touched[field] || submitted) && invalid;
 
@@ -495,16 +496,18 @@ export function PersonnelForm({ id }: { id?: string }) {
             <h2 className="section-title">{t('PERSONNEL.FORM.SECTION_AFFECTATION')}</h2>
             <div className="form-row">
               <div className="field">
-                <label>{t('PERSONNEL.FORM.PROVINCE')}</label>
+                <label>{t('PERSONNEL.FORM.PROVINCE')} *</label>
                 <select
                   value={form.provinceId}
                   onChange={e => setField('provinceId', e.target.value)}
+                  onBlur={() => markTouched('provinceId')}
                 >
                   <option value="">{t('PERSONNEL.FORM.SELECT_PLACEHOLDER')}</option>
                   {provinces.map(p => (
                     <option key={p.id} value={p.id}>{p.nomFr}</option>
                   ))}
                 </select>
+                {showErr('provinceId', provinceInvalid) && <span className="err">{t('PERSONNEL.FORM.REQUIRED_FIELD')}</span>}
               </div>
               <div className="field">
                 <label>{t('PERSONNEL.FORM.ETABLISSEMENT_CENTRE')}</label>
