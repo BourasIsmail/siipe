@@ -223,6 +223,16 @@ export function PersonnelForm({ id }: { id?: string }) {
       prestationId: form.prestationId !== '' ? Number(form.prestationId) : null
     };
 
+    // Enum and date fields reject '' on the backend (Jackson can't map an
+    // empty string to an enum constant or parse it as a LocalDate) — send
+    // null instead whenever one of these was left blank.
+    for (const key of [
+      'sexe', 'situationFamille', 'dateNaissance', 'dateRecrutement',
+      'grade', 'fonction', 'posteOccupe', 'niveauScolaire', 'diplome'
+    ]) {
+      if (data[key] === '') data[key] = null;
+    }
+
     try {
       if (isEdit) {
         await api.updatePersonnel(Number(id), data);
