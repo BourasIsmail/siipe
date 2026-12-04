@@ -31,6 +31,7 @@ public class PersonnelRequest {
     private PosteOccupe posteOccupe;
     private String roleDescription;
     private Long etablissementCentreId;
+    private Long provinceId;
     private Long programmeId;
     private Long prestationId;
 

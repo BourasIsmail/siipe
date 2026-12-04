@@ -15,9 +15,9 @@ public interface PersonnelRepository extends JpaRepository<Personnel, Long> {
     boolean existsByMatricule(String matricule);
     Optional<Personnel> findByMatriculeAndDeletedFalse(String matricule);
 
-    @Query("SELECT p FROM Personnel p WHERE p.deleted = false AND p.etablissementCentre.province.id = :provinceId")
+    @Query("SELECT p FROM Personnel p WHERE p.deleted = false AND p.province.id = :provinceId")
     List<Personnel> findByProvinceId(Long provinceId);
 
-    @Query("SELECT p FROM Personnel p WHERE p.deleted = false AND p.etablissementCentre.region.id = :regionId")
+    @Query("SELECT p FROM Personnel p WHERE p.deleted = false AND p.province.region.id = :regionId")
     List<Personnel> findByRegionId(Long regionId);
 }
