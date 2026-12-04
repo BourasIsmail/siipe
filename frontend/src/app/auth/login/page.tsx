@@ -53,7 +53,7 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-left">
-        <img className="hero-img" src="/login-hero.webp" alt="Bénévoles d'Entraide Nationale avec des enfants dans un centre d'accueil" />
+        <img className="hero-img" src="/login-hero.jpg" alt="Bénévoles d'Entraide Nationale avec des enfants dans un centre d'accueil" />
         <div className="hero-scrim" />
         <div className="login-brand">
           <div className="brand-logo">
