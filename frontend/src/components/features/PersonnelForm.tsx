@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { api } from '@/lib/apiClient';
+import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast';
 import { Icon } from '@/components/Icon';
@@ -147,6 +148,14 @@ export function PersonnelForm({ id }: { id?: string }) {
   const router = useRouter();
   const { t } = useI18n();
   const { showSuccess, showError } = useToast();
+  const { hasAnyRole, user } = useAuth();
+
+  // DELEGUE/CHEF_SERVICE/CHEF_DIVISION are scoped to their own province
+  // (same grouping the backend uses) — they should only see and pick
+  // their own province here, not every province in the country.
+  function restrictToOwnProvince(): boolean {
+    return hasAnyRole(['ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION']);
+  }
 
   const [form, setForm] = useState<PersonnelFormState>(EMPTY_FORM);
   const [loading, setLoading] = useState(isEdit);
@@ -160,7 +169,11 @@ export function PersonnelForm({ id }: { id?: string }) {
 
   useEffect(() => {
     api.getEtablissements().then(setEtablissements).catch(() => {});
-    api.getProvinces().then(setProvinces).catch(() => {});
+    api.getProvinces().then((p: Province[]) => {
+      const restricted = restrictToOwnProvince();
+      const provinceId = user?.provinceId;
+      setProvinces(restricted && provinceId ? p.filter(x => x.id === provinceId) : restricted ? [] : p);
+    }).catch(() => {});
     api.getProgrammes().then(setProgrammes).catch(() => {});
 
     if (id) {
@@ -182,6 +195,14 @@ export function PersonnelForm({ id }: { id?: string }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // ---- Pre-fill province for a province-scoped user creating a new personnel ----
+  useEffect(() => {
+    if (!isEdit && restrictToOwnProvince() && user?.provinceId) {
+      setField('provinceId', String(user.provinceId));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function setField<K extends keyof PersonnelFormState>(key: K, value: PersonnelFormState[K]) {
     setForm(prev => ({ ...prev, [key]: value }));
