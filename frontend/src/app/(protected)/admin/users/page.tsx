@@ -83,6 +83,11 @@ export default function UsersPage() {
 
   const requiresEtablissement = ['ROLE_DIRECTEUR_CENTRALE', 'ROLE_ASSISTANTE_SOCIALE'].includes(form.role);
 
+  const filteredEtablissements = useMemo(() => {
+    if (!form.provinceId) return [];
+    return etablissements.filter(e => String(e.provinceId) === form.provinceId);
+  }, [etablissements, form.provinceId]);
+
   const filtered = useMemo(() => {
     return all.filter(u => {
       const nomMatch = !filterNom ||
@@ -393,7 +398,7 @@ export default function UsersPage() {
                 <label>{t('ADMIN.USERS.PROVINCE')}</label>
                 <select
                   value={form.provinceId}
-                  onChange={e => setForm(f => ({ ...f, provinceId: e.target.value }))}
+                  onChange={e => setForm(f => ({ ...f, provinceId: e.target.value, etablissementCentreId: '' }))}
                 >
                   <option value="">{t('ADMIN.USERS.SELECT_PLACEHOLDER')}</option>
                   {filteredProvinces.map(p => <option key={p.id} value={p.id}>{p.nomFr}</option>)}
@@ -406,9 +411,10 @@ export default function UsersPage() {
                     value={form.etablissementCentreId}
                     onChange={e => setForm(f => ({ ...f, etablissementCentreId: e.target.value }))}
                     onBlur={() => setTouched(tc => ({ ...tc, etablissementCentreId: true }))}
+                    disabled={!form.provinceId}
                   >
                     <option value="">{t('ADMIN.USERS.SELECT_PLACEHOLDER')}</option>
-                    {etablissements.map(e => <option key={e.id} value={e.id}>{e.nomFr}</option>)}
+                    {filteredEtablissements.map(e => <option key={e.id} value={e.id}>{e.nomFr}</option>)}
                   </select>
                   {touched.etablissementCentreId && !form.etablissementCentreId && (
                     <span className="err">{t('ADMIN.USERS.REQUIRED')}</span>
