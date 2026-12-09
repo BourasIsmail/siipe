@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { api, ApiError, downloadBlob } from '@/lib/apiClient';
@@ -68,6 +68,13 @@ export default function BeneficiaireDetailPage() {
   const [prestationsBesoin, setPrestationsBesoin] = useState<Prestation[]>([]);
   const [prestationsPrestation, setPrestationsPrestation] = useState<Prestation[]>([]);
   const loadedTabs = useRef<Set<string>>(new Set());
+
+  // Only établissements in the bénéficiaire's own province are offered here —
+  // never every centre nationally.
+  const filteredEtablissements = useMemo(() => {
+    if (!beneficiaire?.provinceId) return etablissements;
+    return etablissements.filter(e => e.provinceId === beneficiaire.provinceId);
+  }, [etablissements, beneficiaire]);
 
   const [familleForm, setFamilleForm] = useState<Record<string, any>>({});
   const [medicaleForm, setMedicaleForm] = useState<Record<string, any>>({});
@@ -582,7 +589,7 @@ export default function BeneficiaireDetailPage() {
                   <label>{t('BENEFICIAIRE.ETABLISSEMENT')} *</label>
                   <select value={prestationForm.etablissementId || ''} onChange={e => setPrestationForm((f: Record<string, any>) => ({ ...f, etablissementId: e.target.value }))}>
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
-                    {etablissements.map(et => <option key={et.id} value={et.id}>{et.nomFr}</option>)}
+                    {filteredEtablissements.map(et => <option key={et.id} value={et.id}>{et.nomFr}</option>)}
                   </select>
                 </div>
                 <div className="field">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { api, ApiError } from '@/lib/apiClient';
@@ -137,10 +137,11 @@ export function BeneficiaireForm({ id }: { id?: string }) {
   const router = useRouter();
   const { t } = useI18n();
   const { showSuccess, showError } = useToast();
-  const { hasRole, user } = useAuth();
+  const { hasRole, hasAnyRole, user } = useAuth();
 
   const [form, setForm] = useState<FormState>(initialForm());
   const [etablissements, setEtablissements] = useState<EtablissementCentre[]>([]);
+  const [beneficiaireProvinceId, setBeneficiaireProvinceId] = useState<number | undefined>(undefined);
   const [programmes, setProgrammes] = useState<Programme[]>([]);
   const [prestations, setPrestations] = useState<Prestation[]>([]);
   const [loading, setLoading] = useState(false);
@@ -152,11 +153,29 @@ export function BeneficiaireForm({ id }: { id?: string }) {
     return hasRole('ROLE_ASSISTANTE_SOCIALE') || hasRole('ROLE_DIRECTEUR_CENTRALE');
   }
 
+  function restrictToOwnProvince() {
+    return hasAnyRole(['ROLE_DELEGUE', 'ROLE_CHEF_SERVICE', 'ROLE_CHEF_DIVISION']);
+  }
+
+  // Only établissements within the relevant province are offered: the
+  // connected user's own province for a province-scoped role, otherwise (when
+  // editing) the bénéficiaire's own province — never every centre nationally.
+  const filteredEtablissements = useMemo(() => {
+    if (restrictToOwnEtablissement()) {
+      return etablissements.filter(e => e.id === user?.etablissementCentreId);
+    }
+    if (restrictToOwnProvince()) {
+      return etablissements.filter(e => e.provinceId === user?.provinceId);
+    }
+    if (isEdit && beneficiaireProvinceId) {
+      return etablissements.filter(e => e.provinceId === beneficiaireProvinceId);
+    }
+    return etablissements;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etablissements, beneficiaireProvinceId, isEdit, user]);
+
   useEffect(() => {
-    api.getEtablissements().then(e => {
-      const ownId = user?.etablissementCentreId;
-      setEtablissements(restrictToOwnEtablissement() ? e.filter((x: EtablissementCentre) => x.id === ownId) : [...e]);
-    });
+    api.getEtablissements().then(e => setEtablissements([...e]));
     api.getProgrammes().then(p => setProgrammes([...p]));
 
     if (!isEdit && restrictToOwnEtablissement()) {
@@ -166,6 +185,7 @@ export function BeneficiaireForm({ id }: { id?: string }) {
     if (id) {
       setLoading(true);
       api.getBeneficiaire(Number(id)).then(b => {
+        setBeneficiaireProvinceId(b.provinceId);
         setForm(f => ({
           ...f,
           ...Object.fromEntries(Object.entries(b).filter(([k]) => k in f)),
@@ -272,7 +292,7 @@ export function BeneficiaireForm({ id }: { id?: string }) {
                     onBlur={() => markTouched('etablissementCentreId')}
                   >
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
-                    {etablissements.map(e => <option key={e.id} value={e.id}>{e.nomFr}</option>)}
+                    {filteredEtablissements.map(e => <option key={e.id} value={e.id}>{e.nomFr}</option>)}
                   </select>
                   {showErr('etablissementCentreId') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
