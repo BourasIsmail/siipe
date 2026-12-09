@@ -519,14 +519,14 @@ export default function BeneficiaireDetailPage() {
                   <label>{t('BENEFICIAIRE.DETAIL.PROGRAMME')}</label>
                   <select value={besoinForm.programmeId || ''} onChange={onProgrammeChangeBesoin}>
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
-                    {programmes.map(p => <option key={p.id} value={p.id}>{p.nomFr}</option>)}
+                    {programmes.map(p => <option key={p.id} value={p.id}>{p.description || p.nomFr}</option>)}
                   </select>
                 </div>
                 <div className="field">
                   <label>{t('BENEFICIAIRE.DETAIL.PRESTATION')}</label>
                   <select value={besoinForm.prestationId || ''} onChange={e => setBesoinForm((f: Record<string, any>) => ({ ...f, prestationId: e.target.value }))}>
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
-                    {prestationsBesoin.map(p => <option key={p.id} value={p.id}>{p.nomFr}</option>)}
+                    {prestationsBesoin.map(p => <option key={p.id} value={p.id}>{p.description || p.nomFr}</option>)}
                   </select>
                 </div>
               </div>
@@ -596,14 +596,14 @@ export default function BeneficiaireDetailPage() {
                   <label>{t('BENEFICIAIRE.DETAIL.PROGRAMME')} *</label>
                   <select value={prestationForm.programmeId || ''} onChange={onProgrammeChangePrestation}>
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
-                    {programmes.map(p => <option key={p.id} value={p.id}>{p.nomFr}</option>)}
+                    {programmes.map(p => <option key={p.id} value={p.id}>{p.description || p.nomFr}</option>)}
                   </select>
                 </div>
                 <div className="field">
                   <label>{t('BENEFICIAIRE.DETAIL.PRESTATION')} *</label>
                   <select value={prestationForm.prestationId || ''} onChange={e => setPrestationForm((f: Record<string, any>) => ({ ...f, prestationId: e.target.value }))}>
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
-                    {prestationsPrestation.map(p => <option key={p.id} value={p.id}>{p.nomFr}</option>)}
+                    {prestationsPrestation.map(p => <option key={p.id} value={p.id}>{p.description || p.nomFr}</option>)}
                   </select>
                 </div>
               </div>

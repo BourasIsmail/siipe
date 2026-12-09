@@ -547,7 +547,7 @@ export function PersonnelForm({ id }: { id?: string }) {
                 <select value={form.programmeId} onChange={e => onProgrammeChange(e.target.value)}>
                   <option value="">{t('PERSONNEL.FORM.SELECT_PLACEHOLDER')}</option>
                   {programmes.map(p => (
-                    <option key={p.id} value={p.id}>{p.nomFr}</option>
+                    <option key={p.id} value={p.id}>{p.description || p.nomFr}</option>
                   ))}
                 </select>
               </div>
@@ -556,7 +556,7 @@ export function PersonnelForm({ id }: { id?: string }) {
                 <select value={form.prestationId} onChange={e => setField('prestationId', e.target.value)}>
                   <option value="">{t('PERSONNEL.FORM.SELECT_PLACEHOLDER')}</option>
                   {prestations.map(p => (
-                    <option key={p.id} value={p.id}>{p.nomFr}</option>
+                    <option key={p.id} value={p.id}>{p.description || p.nomFr}</option>
                   ))}
                 </select>
               </div>
