@@ -309,7 +309,7 @@ export default function SubventionsPage() {
                 <select value={form.programmeId} onChange={e => updateField('programmeId', e.target.value)}>
                   <option value="">{t('SUBVENTION.LIST.SELECT_PLACEHOLDER')}</option>
                   {programmes.map(p => (
-                    <option key={p.id} value={p.id}>{p.nomFr}</option>
+                    <option key={p.id} value={p.id}>{p.description || p.nomFr}</option>
                   ))}
                 </select>
               </div>
