@@ -160,6 +160,13 @@
         "FEMME_EN_SITUATION_DE_VIOLENCE": "Femme en situation de violence",
         "PERSONNE_AGEE": "Personne âgée",
         "AUTRE": "Autre"
+      },
+      "SITUATION_FAMILIALE": {
+        "CELIBATAIRE": "Célibataire",
+        "MARIE": "Marié(e)",
+        "DIVORCE": "Divorcé(e)",
+        "VEUF": "Veuf / veuve",
+        "AUTRE": "Autre situation (à préciser)"
       }
     },
     "SEARCH": {
@@ -326,6 +333,7 @@
       "TEMOIGNAGE_PLACEHOLDER": "Témoignage",
       "ETAT_SANTE_PSYCHIQUE_LABEL": "État de santé psychique",
       "ETAT_COMPORTEMENT_LABEL": "État de comportement/Moral",
+      "SITUATION_FAMILIALE_AUTRE_LABEL": "Précisez la situation familiale (si « autre »)",
       "NOM_PERE_LABEL": "Situation professionnelle parent",
       "NOM_PERE_PLACEHOLDER": "Nom du père",
       "NOM_MERE_LABEL": "Nom de la mère",

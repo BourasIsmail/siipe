@@ -422,6 +422,7 @@ public class BeneficiaireService {
         b.setVisitesADomicile(req.getVisitesADomicile());
         b.setSituationScolaire(req.getSituationScolaire());
         b.setSituationFamiliale(req.getSituationFamiliale());
+        b.setSituationFamilialeAutre(req.getSituationFamilialeAutre());
         b.setTemoignageFamille(req.getTemoignageFamille());
         b.setDescriptionPhysique(req.getDescriptionPhysique());
         b.setEtatSantePsychique(req.getEtatSantePsychique());
@@ -476,6 +477,7 @@ public class BeneficiaireService {
                 .visitesADomicile(b.getVisitesADomicile())
                 .situationScolaire(b.getSituationScolaire())
                 .situationFamiliale(b.getSituationFamiliale())
+                .situationFamilialeAutre(b.getSituationFamilialeAutre())
                 .temoignageFamille(b.getTemoignageFamille())
                 .descriptionPhysique(b.getDescriptionPhysique())
                 .etatSantePsychique(b.getEtatSantePsychique())

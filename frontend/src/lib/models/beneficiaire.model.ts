@@ -23,6 +23,7 @@ export interface Beneficiaire {
   visitesADomicile?: boolean;
   situationScolaire?: string;
   situationFamiliale?: string;
+  situationFamilialeAutre?: string;
   temoignageFamille?: string;
   descriptionPhysique?: string;
   etatSantePsychique?: string;

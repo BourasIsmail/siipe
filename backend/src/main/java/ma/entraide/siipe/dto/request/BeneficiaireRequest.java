@@ -33,6 +33,7 @@ public class BeneficiaireRequest {
     private Boolean visitesADomicile;
     private String situationScolaire;
     private String situationFamiliale;
+    private String situationFamilialeAutre;
     private String temoignageFamille;
     private String descriptionPhysique;
     private String etatSantePsychique;
