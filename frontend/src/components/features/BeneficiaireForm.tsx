@@ -52,7 +52,7 @@ interface FormState {
   motifSortie: string;
   etablissementCentreId: string;
   programmeId: string;
-  prestationId: string;
+  prestationIds: number[];
 }
 
 function initialForm(): FormState {
@@ -66,7 +66,7 @@ function initialForm(): FormState {
     situationProfessionnelle: '', sourceRevenu: '', couvertureSociale: '', revenuMensuel: '',
     etatComportement: '', description: '', nomPere: '', nomMere: '', nomTuteur: '',
     telephoneParent: '', adresseParent: '', situationDifficulte: '', dateEntree: '',
-    dateSortie: '', motifSortie: '', etablissementCentreId: '', programmeId: '', prestationId: ''
+    dateSortie: '', motifSortie: '', etablissementCentreId: '', programmeId: '', prestationIds: []
   };
 }
 
@@ -206,7 +206,7 @@ export function BeneficiaireForm({ id }: { id?: string }) {
           dateSortie: toDateInput(b.dateSortie),
           etablissementCentreId: toSelectString(b.etablissementCentreId),
           programmeId: toSelectString(b.programmeId),
-          prestationId: toSelectString(b.prestationId),
+          prestationIds: b.prestationIds || [],
           visitesADomicile: typeof b.visitesADomicile === 'boolean' ? String(b.visitesADomicile) : toSelectString(b.visitesADomicile)
         }));
         if (b.programmeId) {
@@ -231,8 +231,18 @@ export function BeneficiaireForm({ id }: { id?: string }) {
 
   function onProgrammeChange(value: string) {
     set('programmeId', value);
+    set('prestationIds', []);
     if (!value) { setPrestations([]); return; }
     api.getPrestationsByProgramme(Number(value)).then(p => setPrestations([...p]));
+  }
+
+  function togglePrestation(prestationId: number) {
+    setForm(f => ({
+      ...f,
+      prestationIds: f.prestationIds.includes(prestationId)
+        ? f.prestationIds.filter(id => id !== prestationId)
+        : [...f.prestationIds, prestationId]
+    }));
   }
 
   const pieceIdentiteRequiresNumero = !!form.typePieceIdentite && form.typePieceIdentite !== 'Sans';
@@ -273,8 +283,7 @@ export function BeneficiaireForm({ id }: { id?: string }) {
     const data: any = {
       ...form,
       etablissementCentreId: form.etablissementCentreId !== '' ? Number(form.etablissementCentreId) : null,
-      programmeId: form.programmeId !== '' ? Number(form.programmeId) : null,
-      prestationId: form.prestationId !== '' ? Number(form.prestationId) : null
+      programmeId: form.programmeId !== '' ? Number(form.programmeId) : null
     };
 
     // Enum and date fields reject '' on the backend (Jackson can't map an
@@ -359,10 +368,22 @@ export function BeneficiaireForm({ id }: { id?: string }) {
                 </div>
                 <div className="field">
                   <label>{t('BENEFICIAIRE.DETAIL.PRESTATION')}</label>
-                  <select value={form.prestationId} onChange={e => set('prestationId', e.target.value)}>
-                    <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
-                    {prestations.map(p => <option key={p.id} value={p.id}>{p.description || p.nomFr}</option>)}
-                  </select>
+                  <div className="prestations-grid">
+                    {prestations.map(p => (
+                      <label key={p.id} className="checkbox-label">
+                        <input
+                          type="checkbox"
+                          checked={form.prestationIds.includes(p.id)}
+                          onChange={() => togglePrestation(p.id)}
+                          style={{ accentColor: 'var(--color-primary)', width: 16, height: 16 }}
+                        />
+                        {p.description || p.nomFr}
+                      </label>
+                    ))}
+                    {prestations.length === 0 && (
+                      <span className="text-secondary" style={{ fontSize: 13 }}>{t('ETABLISSEMENT.FORM.NO_PRESTATIONS')}</span>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -674,6 +695,15 @@ export function BeneficiaireForm({ id }: { id?: string }) {
           gap: 12px; margin-top: 16px; margin-bottom: 32px;
         }
         .spinner.small { width: 18px; height: 18px; border-width: 2px; border-color: rgba(255,255,255,0.4); border-top-color: white; }
+        .prestations-grid {
+          display: flex; flex-wrap: wrap; gap: 10px;
+          padding: 10px; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+          min-height: 40px;
+        }
+        .checkbox-label {
+          display: flex; align-items: center; gap: 8px;
+          font-size: 14px; color: var(--color-text); cursor: pointer;
+        }
       `}</style>
     </div>
   );

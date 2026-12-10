@@ -9,6 +9,7 @@ import ma.entraide.siipe.enums.SituationDifficulte;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data @Builder @NoArgsConstructor @AllArgsConstructor
 public class BeneficiaireResponse {
@@ -56,8 +57,8 @@ public class BeneficiaireResponse {
     private String etablissementCentreNom;
     private Long programmeId;
     private String programmeNom;
-    private Long prestationId;
-    private String prestationNom;
+    private List<Long> prestationIds;
+    private List<PrestationResponse> prestations;
     private String assistanteSocialeNom;
     private Long provinceId;
     private String provinceNom;

@@ -446,9 +446,8 @@ public class BeneficiaireService {
             b.setProgramme(programmeRepo.findById(req.getProgrammeId())
                     .orElseThrow(() -> new ResourceNotFoundException("Programme non trouvé")));
         }
-        if (req.getPrestationId() != null) {
-            b.setPrestation(prestationRepo.findById(req.getPrestationId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Prestation non trouvée")));
+        if (req.getPrestationIds() != null) {
+            b.setPrestations(prestationRepo.findAllById(req.getPrestationIds()));
         }
         if (req.getAssistanteSocialeId() != null) {
             b.setAssistanteSociale(userRepo.findById(req.getAssistanteSocialeId())
@@ -496,8 +495,18 @@ public class BeneficiaireService {
                 .etablissementCentreNom(b.getEtablissementCentre() != null ? b.getEtablissementCentre().getNomFr() : null)
                 .programmeId(b.getProgramme() != null ? b.getProgramme().getId() : null)
                 .programmeNom(b.getProgramme() != null ? b.getProgramme().getNomFr() : null)
-                .prestationId(b.getPrestation() != null ? b.getPrestation().getId() : null)
-                .prestationNom(b.getPrestation() != null ? b.getPrestation().getNomFr() : null)
+                .prestationIds(b.getPrestations() != null ?
+                        b.getPrestations().stream().map(Prestation::getId).collect(Collectors.toList()) : List.of())
+                .prestations(b.getPrestations() != null ?
+                        b.getPrestations().stream()
+                                .map(p -> PrestationResponse.builder()
+                                        .id(p.getId())
+                                        .nomFr(p.getNomFr())
+                                        .nomAr(p.getNomAr())
+                                        .description(p.getDescription())
+                                        .programmeId(p.getProgramme() != null ? p.getProgramme().getId() : null)
+                                        .build())
+                                .collect(Collectors.toList()) : List.of())
                 .assistanteSocialeNom(b.getAssistanteSociale() != null ? b.getAssistanteSociale().getFullName() : null)
                 .provinceId(b.getEtablissementCentre() != null && b.getEtablissementCentre().getProvince() != null
                         ? b.getEtablissementCentre().getProvince().getId() : null)

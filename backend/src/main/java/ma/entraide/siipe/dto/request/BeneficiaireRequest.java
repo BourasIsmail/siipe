@@ -6,6 +6,7 @@ import ma.entraide.siipe.enums.Sexe;
 import ma.entraide.siipe.enums.SituationDifficulte;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -50,6 +51,6 @@ public class BeneficiaireRequest {
     private String adresseParent;
     private Long etablissementCentreId;
     private Long programmeId;
-    private Long prestationId;
+    private List<Long> prestationIds;
     private UUID assistanteSocialeId;
 }
