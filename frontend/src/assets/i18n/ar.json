@@ -160,6 +160,13 @@
         "FEMME_EN_SITUATION_DE_VIOLENCE": "امرأة في وضعية عنف",
         "PERSONNE_AGEE": "شخص مسن",
         "AUTRE": "آخر"
+      },
+      "SITUATION_FAMILIALE": {
+        "CELIBATAIRE": "أعزب/عزباء",
+        "MARIE": "متزوج(ة)",
+        "DIVORCE": "مطلق(ة)",
+        "VEUF": "أرمل/أرملة",
+        "AUTRE": "وضعية أخرى (يرجى التوضيح)"
       }
     },
     "SEARCH": {
@@ -326,6 +333,7 @@
       "TEMOIGNAGE_PLACEHOLDER": "شهادة",
       "ETAT_SANTE_PSYCHIQUE_LABEL": "الحالة النفسية",
       "ETAT_COMPORTEMENT_LABEL": "الحالة السلوكية/المعنوية",
+      "SITUATION_FAMILIALE_AUTRE_LABEL": "يرجى توضيح الوضعية الأسرية (إذا كانت «أخرى»)",
       "NOM_PERE_LABEL": "الوضعية المهنية للوالد",
       "NOM_PERE_PLACEHOLDER": "اسم الأب",
       "NOM_MERE_LABEL": "اسم الأم",

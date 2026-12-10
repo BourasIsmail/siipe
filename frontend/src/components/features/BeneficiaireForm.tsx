@@ -31,6 +31,7 @@ interface FormState {
   visitesADomicile: string;
   situationScolaire: string;
   situationFamiliale: string;
+  situationFamilialeAutre: string;
   temoignageFamille: string;
   descriptionPhysique: string;
   etatSantePsychique: string;
@@ -60,6 +61,7 @@ function initialForm(): FormState {
     numActeNaissance: '', numPasseport: '', numeroDossier: '', typePieceIdentite: '',
     sexe: '', dateNaissance: '', lieuNaissance: '', nationalite: 'Marocaine', adresse: '',
     telephone: '', visitesADomicile: '', situationScolaire: '', situationFamiliale: '',
+    situationFamilialeAutre: '',
     temoignageFamille: '', descriptionPhysique: '', etatSantePsychique: '',
     situationProfessionnelle: '', sourceRevenu: '', couvertureSociale: '', revenuMensuel: '',
     etatComportement: '', description: '', nomPere: '', nomMere: '', nomTuteur: '',
@@ -130,6 +132,16 @@ const ETAT_COMPORTEMENT_OPTIONS = [
   { value: "L'agressivité", key: 'BENEFICIAIRE.OPTIONS.ETAT_COMPORTEMENT.AGRESSIVITE' },
   { value: 'La désobéissance', key: 'BENEFICIAIRE.OPTIONS.ETAT_COMPORTEMENT.DESOBEISSANCE' },
   { value: "L'instabilité émotionnelle", key: 'BENEFICIAIRE.OPTIONS.ETAT_COMPORTEMENT.INSTABILITE_EMOTIONNELLE' }
+];
+
+const SITUATION_FAMILIALE_AUTRE = 'Autre situation (à préciser)';
+
+const SITUATION_FAMILIALE_OPTIONS = [
+  { value: 'Célibataire', key: 'BENEFICIAIRE.OPTIONS.SITUATION_FAMILIALE.CELIBATAIRE' },
+  { value: 'Marié(e)', key: 'BENEFICIAIRE.OPTIONS.SITUATION_FAMILIALE.MARIE' },
+  { value: 'Divorcé(e)', key: 'BENEFICIAIRE.OPTIONS.SITUATION_FAMILIALE.DIVORCE' },
+  { value: 'Veuf / veuve', key: 'BENEFICIAIRE.OPTIONS.SITUATION_FAMILIALE.VEUF' },
+  { value: SITUATION_FAMILIALE_AUTRE, key: 'BENEFICIAIRE.OPTIONS.SITUATION_FAMILIALE.AUTRE' }
 ];
 
 export function BeneficiaireForm({ id }: { id?: string }) {
@@ -223,12 +235,28 @@ export function BeneficiaireForm({ id }: { id?: string }) {
     api.getPrestationsByProgramme(Number(value)).then(p => setPrestations([...p]));
   }
 
+  const pieceIdentiteRequiresNumero = !!form.typePieceIdentite && form.typePieceIdentite !== 'Sans';
+
   const required = {
+    visitesADomicile: !form.visitesADomicile,
     etablissementCentreId: !form.etablissementCentreId,
+    programmeId: !form.programmeId,
     nom: !form.nom,
     prenom: !form.prenom,
     nomAr: !form.nomAr,
-    numeroDossier: !form.numeroDossier
+    prenomAr: !form.prenomAr,
+    sexe: !form.sexe,
+    dateEntree: !form.dateEntree,
+    numeroDossier: !form.numeroDossier,
+    nationalite: !form.nationalite,
+    dateNaissance: !form.dateNaissance,
+    cin: pieceIdentiteRequiresNumero && !form.cin,
+    situationScolaire: !form.situationScolaire,
+    situationFamiliale: !form.situationFamiliale,
+    situationFamilialeAutre: form.situationFamiliale === SITUATION_FAMILIALE_AUTRE && !form.situationFamilialeAutre,
+    descriptionPhysique: !form.descriptionPhysique,
+    situationProfessionnelle: !form.situationProfessionnelle,
+    situationDifficulte: !form.situationDifficulte
   };
   const formInvalid = Object.values(required).some(Boolean);
 
@@ -241,10 +269,25 @@ export function BeneficiaireForm({ id }: { id?: string }) {
     setSubmitted(true);
     if (formInvalid) return;
     setSaving(true);
+
+    const data: any = {
+      ...form,
+      etablissementCentreId: form.etablissementCentreId !== '' ? Number(form.etablissementCentreId) : null,
+      programmeId: form.programmeId !== '' ? Number(form.programmeId) : null,
+      prestationId: form.prestationId !== '' ? Number(form.prestationId) : null
+    };
+
+    // Enum and date fields reject '' on the backend (Jackson can't map an
+    // empty string to an enum constant or parse it as a LocalDate) — send
+    // null instead whenever one of these was left blank.
+    for (const key of ['sexe', 'situationDifficulte', 'dateNaissance', 'dateEntree', 'dateSortie']) {
+      if (data[key] === '') data[key] = null;
+    }
+
     try {
       const result = isEdit
-        ? await api.updateBeneficiaire(Number(id), form)
-        : await api.createBeneficiaire(form);
+        ? await api.updateBeneficiaire(Number(id), data)
+        : await api.createBeneficiaire(data);
       showSuccess(t(isEdit ? 'BENEFICIAIRE.FORM.UPDATED' : 'BENEFICIAIRE.FORM.CREATED'));
       router.push(`/beneficiaires/${result.id}`);
     } catch (err) {
@@ -277,12 +320,17 @@ export function BeneficiaireForm({ id }: { id?: string }) {
 
               <div className="form-row">
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.DETAIL.VISITES_A_DOMICILE')}</label>
-                  <select value={form.visitesADomicile} onChange={e => set('visitesADomicile', e.target.value)}>
+                  <label>{t('BENEFICIAIRE.DETAIL.VISITES_A_DOMICILE')} *</label>
+                  <select
+                    value={form.visitesADomicile}
+                    onChange={e => set('visitesADomicile', e.target.value)}
+                    onBlur={() => markTouched('visitesADomicile')}
+                  >
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
                     <option value="true">{t('COMMON.YES')}</option>
                     <option value="false">{t('COMMON.NO')}</option>
                   </select>
+                  {showErr('visitesADomicile') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
                 <div className="field">
                   <label>{t('BENEFICIAIRE.ETABLISSEMENT')} *</label>
@@ -297,10 +345,22 @@ export function BeneficiaireForm({ id }: { id?: string }) {
                   {showErr('etablissementCentreId') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.DETAIL.PROGRAMME')}</label>
-                  <select value={form.programmeId} onChange={e => onProgrammeChange(e.target.value)}>
+                  <label>{t('BENEFICIAIRE.DETAIL.PROGRAMME')} *</label>
+                  <select
+                    value={form.programmeId}
+                    onChange={e => onProgrammeChange(e.target.value)}
+                    onBlur={() => markTouched('programmeId')}
+                  >
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
                     {programmes.map(p => <option key={p.id} value={p.id}>{p.description || p.nomFr}</option>)}
+                  </select>
+                  {showErr('programmeId') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
+                </div>
+                <div className="field">
+                  <label>{t('BENEFICIAIRE.DETAIL.PRESTATION')}</label>
+                  <select value={form.prestationId} onChange={e => set('prestationId', e.target.value)}>
+                    <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
+                    {prestations.map(p => <option key={p.id} value={p.id}>{p.description || p.nomFr}</option>)}
                   </select>
                 </div>
               </div>
@@ -337,20 +397,30 @@ export function BeneficiaireForm({ id }: { id?: string }) {
 
               <div className="form-row">
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.FORM.PRENOM_AR')}</label>
-                  <input type="text" value={form.prenomAr} onChange={e => set('prenomAr', e.target.value)} dir="rtl" placeholder="النسب" />
+                  <label>{t('BENEFICIAIRE.FORM.PRENOM_AR')} *</label>
+                  <input
+                    type="text" value={form.prenomAr} onChange={e => set('prenomAr', e.target.value)}
+                    onBlur={() => markTouched('prenomAr')}
+                    dir="rtl" placeholder="النسب"
+                  />
+                  {showErr('prenomAr') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.SEXE')}</label>
-                  <select value={form.sexe} onChange={e => set('sexe', e.target.value)}>
+                  <label>{t('BENEFICIAIRE.SEXE')} *</label>
+                  <select value={form.sexe} onChange={e => set('sexe', e.target.value)} onBlur={() => markTouched('sexe')}>
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
                     <option value="MASCULIN">{t('BENEFICIAIRE.MASCULIN')}</option>
                     <option value="FEMININ">{t('BENEFICIAIRE.FEMININ')}</option>
                   </select>
+                  {showErr('sexe') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.DETAIL.DATE_ACCUEIL')}</label>
-                  <input type="date" value={form.dateEntree} onChange={e => set('dateEntree', e.target.value)} />
+                  <label>{t('BENEFICIAIRE.DETAIL.DATE_ACCUEIL')} *</label>
+                  <input
+                    type="date" value={form.dateEntree} onChange={e => set('dateEntree', e.target.value)}
+                    onBlur={() => markTouched('dateEntree')}
+                  />
+                  {showErr('dateEntree') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
               </div>
 
@@ -369,15 +439,24 @@ export function BeneficiaireForm({ id }: { id?: string }) {
                   <input type="text" value={form.alias} onChange={e => set('alias', e.target.value)} placeholder={t('BENEFICIAIRE.DETAIL.ALIAS')} />
                 </div>
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.DETAIL.NATIONALITE')}</label>
-                  <input type="text" value={form.nationalite} onChange={e => set('nationalite', e.target.value)} placeholder={t('BENEFICIAIRE.FORM.NATIONALITE_PLACEHOLDER')} />
+                  <label>{t('BENEFICIAIRE.DETAIL.NATIONALITE')} *</label>
+                  <input
+                    type="text" value={form.nationalite} onChange={e => set('nationalite', e.target.value)}
+                    onBlur={() => markTouched('nationalite')}
+                    placeholder={t('BENEFICIAIRE.FORM.NATIONALITE_PLACEHOLDER')}
+                  />
+                  {showErr('nationalite') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
               </div>
 
               <div className="form-row">
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.DATE_NAISSANCE')}</label>
-                  <input type="date" value={form.dateNaissance} onChange={e => set('dateNaissance', e.target.value)} />
+                  <label>{t('BENEFICIAIRE.DATE_NAISSANCE')} *</label>
+                  <input
+                    type="date" value={form.dateNaissance} onChange={e => set('dateNaissance', e.target.value)}
+                    onBlur={() => markTouched('dateNaissance')}
+                  />
+                  {showErr('dateNaissance') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
                 <div className="field">
                   <label>{t('BENEFICIAIRE.FORM.TYPE_PIECE_IDENTITE')}</label>
@@ -389,34 +468,68 @@ export function BeneficiaireForm({ id }: { id?: string }) {
                     <option value="Acte de naissance">{t('DICT.ACTE_DE_NAISSANCE')}</option>
                   </select>
                 </div>
-                <div className="field">
-                  <label>{t('BENEFICIAIRE.FORM.NUMERO_PIECE_IDENTITE')}</label>
-                  <input type="text" value={form.cin} onChange={e => set('cin', e.target.value)} placeholder={t('PERSONNEL.FORM.NUMERO_PLACEHOLDER')} />
-                </div>
+                {pieceIdentiteRequiresNumero && (
+                  <div className="field">
+                    <label>{t('BENEFICIAIRE.FORM.NUMERO_PIECE_IDENTITE')} *</label>
+                    <input
+                      type="text" value={form.cin} onChange={e => set('cin', e.target.value)}
+                      onBlur={() => markTouched('cin')}
+                      placeholder={t('PERSONNEL.FORM.NUMERO_PLACEHOLDER')}
+                    />
+                    {showErr('cin') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
+                  </div>
+                )}
               </div>
 
               <div className="form-row">
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.DETAIL.SITUATION_SCOLAIRE_LABEL')}</label>
-                  <select value={form.situationScolaire} onChange={e => set('situationScolaire', e.target.value)}>
+                  <label>{t('BENEFICIAIRE.DETAIL.SITUATION_SCOLAIRE_LABEL')} *</label>
+                  <select
+                    value={form.situationScolaire} onChange={e => set('situationScolaire', e.target.value)}
+                    onBlur={() => markTouched('situationScolaire')}
+                  >
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
                     {SITUATION_SCOLAIRE_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.key)}</option>)}
                   </select>
+                  {showErr('situationScolaire') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.DETAIL.SITUATION_FAMILIALE')}</label>
-                  <input type="text" value={form.situationFamiliale} onChange={e => set('situationFamiliale', e.target.value)} placeholder={t('BENEFICIAIRE.DETAIL.SITUATION_FAMILIALE')} />
+                  <label>{t('BENEFICIAIRE.DETAIL.SITUATION_FAMILIALE')} *</label>
+                  <select
+                    value={form.situationFamiliale} onChange={e => set('situationFamiliale', e.target.value)}
+                    onBlur={() => markTouched('situationFamiliale')}
+                  >
+                    <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
+                    {SITUATION_FAMILIALE_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.key)}</option>)}
+                  </select>
+                  {showErr('situationFamiliale') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
                 <div className="field">
                   <label>{t('BENEFICIAIRE.FORM.TEMOIGNAGE_FAMILLE_LABEL')}</label>
                   <input type="text" value={form.temoignageFamille} onChange={e => set('temoignageFamille', e.target.value)} placeholder={t('BENEFICIAIRE.FORM.TEMOIGNAGE_PLACEHOLDER')} />
                 </div>
+                {form.situationFamiliale === SITUATION_FAMILIALE_AUTRE && (
+                  <div className="field">
+                    <label>{t('BENEFICIAIRE.FORM.SITUATION_FAMILIALE_AUTRE_LABEL')} *</label>
+                    <input
+                      type="text" value={form.situationFamilialeAutre}
+                      onChange={e => set('situationFamilialeAutre', e.target.value)}
+                      onBlur={() => markTouched('situationFamilialeAutre')}
+                      placeholder={t('BENEFICIAIRE.FORM.SITUATION_FAMILIALE_AUTRE_LABEL')}
+                    />
+                    {showErr('situationFamilialeAutre') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
+                  </div>
+                )}
               </div>
 
               <div className="form-row">
                 <div className="field" style={{ gridColumn: 'span 2' }}>
-                  <label>{t('BENEFICIAIRE.DETAIL.DESCRIPTION_PHYSIQUE')}</label>
-                  <textarea rows={3} value={form.descriptionPhysique} onChange={e => set('descriptionPhysique', e.target.value)} />
+                  <label>{t('BENEFICIAIRE.DETAIL.DESCRIPTION_PHYSIQUE')} *</label>
+                  <textarea
+                    rows={3} value={form.descriptionPhysique} onChange={e => set('descriptionPhysique', e.target.value)}
+                    onBlur={() => markTouched('descriptionPhysique')}
+                  />
+                  {showErr('descriptionPhysique') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
                 <div className="field">
                   <label>{t('BENEFICIAIRE.FORM.ETAT_SANTE_PSYCHIQUE_LABEL')}</label>
@@ -425,15 +538,26 @@ export function BeneficiaireForm({ id }: { id?: string }) {
                     {ETAT_SANTE_PSYCHIQUE_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.key)}</option>)}
                   </select>
                 </div>
+                <div className="field">
+                  <label>{t('BENEFICIAIRE.FORM.ETAT_COMPORTEMENT_LABEL')}</label>
+                  <select value={form.etatComportement} onChange={e => set('etatComportement', e.target.value)}>
+                    <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
+                    {ETAT_COMPORTEMENT_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.key)}</option>)}
+                  </select>
+                </div>
               </div>
 
               <div className="form-row">
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.DETAIL.SITUATION_PROFESSIONNELLE_LABEL')}</label>
-                  <select value={form.situationProfessionnelle} onChange={e => set('situationProfessionnelle', e.target.value)}>
+                  <label>{t('BENEFICIAIRE.DETAIL.SITUATION_PROFESSIONNELLE_LABEL')} *</label>
+                  <select
+                    value={form.situationProfessionnelle} onChange={e => set('situationProfessionnelle', e.target.value)}
+                    onBlur={() => markTouched('situationProfessionnelle')}
+                  >
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
                     {SITUATION_PROFESSIONNELLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.key)}</option>)}
                   </select>
+                  {showErr('situationProfessionnelle') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
                 <div className="field">
                   <label>{t('BENEFICIAIRE.DETAIL.SOURCE_REVENU')}</label>
@@ -454,13 +578,6 @@ export function BeneficiaireForm({ id }: { id?: string }) {
                   <select value={form.revenuMensuel} onChange={e => set('revenuMensuel', e.target.value)}>
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
                     {REVENU_MENSUEL_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.key)}</option>)}
-                  </select>
-                </div>
-                <div className="field">
-                  <label>{t('BENEFICIAIRE.FORM.ETAT_COMPORTEMENT_LABEL')}</label>
-                  <select value={form.etatComportement} onChange={e => set('etatComportement', e.target.value)}>
-                    <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
-                    {ETAT_COMPORTEMENT_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.key)}</option>)}
                   </select>
                 </div>
                 <div className="field">
@@ -515,13 +632,17 @@ export function BeneficiaireForm({ id }: { id?: string }) {
               <h3>{t('BENEFICIAIRE.SITUATION')}</h3>
               <div className="form-row">
                 <div className="field">
-                  <label>{t('BENEFICIAIRE.SITUATION')}</label>
-                  <select value={form.situationDifficulte} onChange={e => set('situationDifficulte', e.target.value)}>
+                  <label>{t('BENEFICIAIRE.SITUATION')} *</label>
+                  <select
+                    value={form.situationDifficulte} onChange={e => set('situationDifficulte', e.target.value)}
+                    onBlur={() => markTouched('situationDifficulte')}
+                  >
                     <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
                     {SITUATIONS_DIFFICULTE.map(s => (
                       <option key={s} value={s}>{t('BENEFICIAIRE.OPTIONS.SITUATION_DIFFICULTE.' + s)}</option>
                     ))}
                   </select>
+                  {showErr('situationDifficulte') && <span className="err">{t('ETABLISSEMENT.FORM.REQUIRED')}</span>}
                 </div>
                 <div className="field">
                   <label>{t('BENEFICIAIRE.DETAIL.DATE_SORTIE')}</label>
@@ -530,15 +651,6 @@ export function BeneficiaireForm({ id }: { id?: string }) {
                 <div className="field">
                   <label>{t('BENEFICIAIRE.FORM.MOTIF_SORTIE_LABEL')}</label>
                   <input type="text" value={form.motifSortie} onChange={e => set('motifSortie', e.target.value)} placeholder={t('BENEFICIAIRE.FORM.MOTIF_PLACEHOLDER')} />
-                </div>
-              </div>
-              <div className="form-row">
-                <div className="field">
-                  <label>{t('BENEFICIAIRE.DETAIL.PRESTATION')}</label>
-                  <select value={form.prestationId} onChange={e => set('prestationId', e.target.value)}>
-                    <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
-                    {prestations.map(p => <option key={p.id} value={p.id}>{p.nomFr}</option>)}
-                  </select>
                 </div>
               </div>
             </div>

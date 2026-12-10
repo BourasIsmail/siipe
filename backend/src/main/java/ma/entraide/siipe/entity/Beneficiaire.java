@@ -50,6 +50,7 @@ public class Beneficiaire extends BaseEntity {
     // Social & Health info
     @Column private String situationScolaire;
     @Column private String situationFamiliale;
+    @Column private String situationFamilialeAutre;
     @Column private String temoignageFamille;
     @Column(columnDefinition = "TEXT") private String descriptionPhysique;
     @Column private String etatSantePsychique;
