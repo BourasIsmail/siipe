@@ -278,9 +278,10 @@ export function BeneficiaireForm({ id }: { id?: string }) {
     };
 
     // Enum and date fields reject '' on the backend (Jackson can't map an
-    // empty string to an enum constant or parse it as a LocalDate) — send
-    // null instead whenever one of these was left blank.
-    for (const key of ['sexe', 'situationDifficulte', 'dateNaissance', 'dateEntree', 'dateSortie']) {
+    // empty string to an enum constant or parse it as a LocalDate), and cin
+    // has a unique DB constraint so a second blank '' collides with the
+    // first — send null instead whenever one of these was left blank.
+    for (const key of ['sexe', 'situationDifficulte', 'dateNaissance', 'dateEntree', 'dateSortie', 'cin']) {
       if (data[key] === '') data[key] = null;
     }
 
