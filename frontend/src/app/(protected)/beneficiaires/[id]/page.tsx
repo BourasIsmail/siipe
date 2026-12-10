@@ -412,7 +412,7 @@ export default function BeneficiaireDetailPage() {
               <h3>{t('BENEFICIAIRE.DETAIL.SECTION_PRISE_EN_CHARGE')}</h3>
               <div className="info-row"><span>{t('BENEFICIAIRE.ETABLISSEMENT')}</span><strong>{beneficiaire.etablissementCentreNom || '-'}</strong></div>
               <div className="info-row"><span>{t('BENEFICIAIRE.DETAIL.PROGRAMME')}</span><strong>{beneficiaire.programmeNom || '-'}</strong></div>
-              <div className="info-row"><span>{t('BENEFICIAIRE.DETAIL.PRESTATION')}</span><strong>{beneficiaire.prestationNom || '-'}</strong></div>
+              <div className="info-row"><span>{t('BENEFICIAIRE.DETAIL.PRESTATION')}</span><strong>{beneficiaire.prestations?.length ? beneficiaire.prestations.map(p => p.nomFr).join(', ') : '-'}</strong></div>
               <div className="info-row"><span>{t('BENEFICIAIRE.DETAIL.DATE_ACCUEIL')}</span><strong>{formatDate(beneficiaire.dateEntree)}</strong></div>
               <div className="info-row"><span>{t('BENEFICIAIRE.DETAIL.DATE_SORTIE')}</span><strong>{formatDate(beneficiaire.dateSortie)}</strong></div>
               <div className="info-row"><span>{t('BENEFICIAIRE.DETAIL.MOTIF_SORTIE')}</span><strong>{beneficiaire.motifSortie || '-'}</strong></div>

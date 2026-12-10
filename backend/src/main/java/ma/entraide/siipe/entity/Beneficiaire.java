@@ -80,9 +80,13 @@ public class Beneficiaire extends BaseEntity {
     @JoinColumn(name = "programme_id")
     private Programme programme;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "prestation_id")
-    private Prestation prestation;
+    @ManyToMany
+    @JoinTable(
+            name = "beneficiaire_prestation",
+            joinColumns = @JoinColumn(name = "beneficiaire_id"),
+            inverseJoinColumns = @JoinColumn(name = "prestation_id")
+    )
+    private List<Prestation> prestations;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assistante_sociale_id")

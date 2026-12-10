@@ -1,3 +1,5 @@
+import type { Prestation } from './etablissement.model';
+
 export interface Beneficiaire {
   id: number;
   nom: string;
@@ -43,8 +45,8 @@ export interface Beneficiaire {
   etablissementCentreNom?: string;
   programmeId?: number;
   programmeNom?: string;
-  prestationId?: number;
-  prestationNom?: string;
+  prestationIds?: number[];
+  prestations?: Prestation[];
   assistanteSocialeNom?: string;
   provinceId?: number;
   provinceNom?: string;
