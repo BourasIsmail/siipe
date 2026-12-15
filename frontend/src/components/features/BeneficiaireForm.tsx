@@ -39,7 +39,7 @@ interface FormState {
   sourceRevenu: string;
   couvertureSociale: string;
   revenuMensuel: string;
-  etatComportement: string;
+  etatComportement: string[];
   description: string;
   nomPere: string;
   nomMere: string;
@@ -64,7 +64,7 @@ function initialForm(): FormState {
     situationFamilialeAutre: '',
     temoignageFamille: '', descriptionPhysique: '', etatSantePsychique: '',
     situationProfessionnelle: '', sourceRevenu: '', couvertureSociale: '', revenuMensuel: '',
-    etatComportement: '', description: '', nomPere: '', nomMere: '', nomTuteur: '',
+    etatComportement: [], description: '', nomPere: '', nomMere: '', nomTuteur: '',
     telephoneParent: '', adresseParent: '', situationDifficulte: '', dateEntree: '',
     dateSortie: '', motifSortie: '', etablissementCentreId: '', programmeId: '', prestationIds: []
   };
@@ -207,6 +207,7 @@ export function BeneficiaireForm({ id }: { id?: string }) {
           etablissementCentreId: toSelectString(b.etablissementCentreId),
           programmeId: toSelectString(b.programmeId),
           prestationIds: b.prestationIds || [],
+          etatComportement: b.etatComportement ? b.etatComportement.split(', ') : [],
           visitesADomicile: typeof b.visitesADomicile === 'boolean' ? String(b.visitesADomicile) : toSelectString(b.visitesADomicile)
         }));
         if (b.programmeId) {
@@ -242,6 +243,15 @@ export function BeneficiaireForm({ id }: { id?: string }) {
       prestationIds: f.prestationIds.includes(prestationId)
         ? f.prestationIds.filter(id => id !== prestationId)
         : [...f.prestationIds, prestationId]
+    }));
+  }
+
+  function toggleEtatComportement(value: string) {
+    setForm(f => ({
+      ...f,
+      etatComportement: f.etatComportement.includes(value)
+        ? f.etatComportement.filter(v => v !== value)
+        : [...f.etatComportement, value]
     }));
   }
 
@@ -283,7 +293,10 @@ export function BeneficiaireForm({ id }: { id?: string }) {
     const data: any = {
       ...form,
       etablissementCentreId: form.etablissementCentreId !== '' ? Number(form.etablissementCentreId) : null,
-      programmeId: form.programmeId !== '' ? Number(form.programmeId) : null
+      programmeId: form.programmeId !== '' ? Number(form.programmeId) : null,
+      // The backend stores this as a single String column; several selected
+      // values are joined into one comma-separated string.
+      etatComportement: form.etatComportement.join(', ')
     };
 
     // Enum and date fields reject '' on the backend (Jackson can't map an
@@ -562,10 +575,19 @@ export function BeneficiaireForm({ id }: { id?: string }) {
                 </div>
                 <div className="field">
                   <label>{t('BENEFICIAIRE.FORM.ETAT_COMPORTEMENT_LABEL')}</label>
-                  <select value={form.etatComportement} onChange={e => set('etatComportement', e.target.value)}>
-                    <option value="">{t('BENEFICIAIRE.DETAIL.SELECT_PLACEHOLDER')}</option>
-                    {ETAT_COMPORTEMENT_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.key)}</option>)}
-                  </select>
+                  <div className="prestations-grid">
+                    {ETAT_COMPORTEMENT_OPTIONS.map(o => (
+                      <label key={o.value} className="checkbox-label">
+                        <input
+                          type="checkbox"
+                          checked={form.etatComportement.includes(o.value)}
+                          onChange={() => toggleEtatComportement(o.value)}
+                          style={{ accentColor: 'var(--color-primary)', width: 16, height: 16 }}
+                        />
+                        {t(o.key)}
+                      </label>
+                    ))}
+                  </div>
                 </div>
               </div>
 
